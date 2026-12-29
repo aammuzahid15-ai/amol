@@ -301,6 +301,78 @@ wk.onclick=e=>{const w=e.target.dataset.w;if(w){sel=dateOf(+w);render()}};
 const shift=n=>{const d=new Date(sel+'T12:00');d.setDate(d.getDate()+n);sel=iso(d);render()};
 pv.onclick=()=>shift(-1);nx.onclick=()=>shift(1);dp.onchange=()=>{sel=dp.value||today();render()};
 save();render();
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
+(()=>{
+const box=document.createElement('div');box.id='ac';bk.insertBefore(box,bk.children[1]);
+const st=document.createElement('style');st.textContent='#ac{border-bottom:1px solid var(--line);margin:8px 0 12px;padding-bottom:12px}#ac input{width:100%;box-sizing:border-box;margin:5px 0;padding:8px 12px}#ac button{margin:4px 4px 0 0}#ac small{display:block;color:var(--mute)}';document.head.appendChild(st);
+if(!window.supabase){box.textContent='লগইন চালু করতে ইন্টারনেট দিয়ে অ্যাপটি আবার খুলুন।';return}
+const db=supabase.createClient('https://qyzodlbbpeinxmpridok.supabase.co','sb_publishable__jkm2WrdnNNJAztHfgKR8A_6jsOpDQo',{auth:{flowType:'implicit'}});
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const copy=o=>o===undefined?o:JSON.parse(JSON.stringify(o)),obj=o=>o&&typeof o==='object';
+const eq=(a,b)=>a===b||(obj(a)&&obj(b)&&Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>k in b&&eq(a[k],b[k])));
+function merge(b,l,r){
+if(eq(l,r))return l;if(eq(l,b))return r;if(eq(r,b))return l;
+if(Array.isArray(l)&&Array.isArray(r)){const all=[...l,...r];
+if(all.every(x=>obj(x)&&x.id)){const by=a=>new Map((Array.isArray(a)?a:[]).map(x=>[x.id,x])),B=by(b),L=by(l),R=by(r);
+return [...new Set(all.map(x=>x.id))].map(i=>merge(B.get(i),L.get(i),R.get(i))).filter(x=>x!==undefined)}
+return Array.from({length:Math.max(l.length,r.length)},(_,i)=>merge(b&&b[i],l[i],r[i]))}
+if(obj(l)&&obj(r)){const o={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=merge(b&&b[k],l[k],r[k]);if(v!==undefined)o[k]=v});return o}
+if(l===undefined)return r;if(r===undefined)return l;
+return b===undefined&&typeof l==='number'&&typeof r==='number'?Math.max(l,r):l}
+// first-time merge: give local entries the cloud ids of same-named entries, so nothing is doubled
+function align(l,r){l=copy(l);const map={};
+const list=(a=[],c=[])=>a.forEach(x=>{const y=c.find(z=>z.id===x.id)||c.find(z=>nk(z.n)===nk(x.n));if(!y)return;if(y.id!==x.id)map[x.id]=y.id;x.id=y.id;x.from=y.from&&x.from<y.from?x.from:y.from;if(y.from===undefined)delete x.from;list(x.parts,y.parts);list(x.items,y.items);list(x.secs,y.secs)});
+l.days.forEach((g,i)=>list(g,r.days[i]));list(l.goals,r.goals);list(l.pages,r.pages);
+for(const t of ['done','fin'])for(const d in l[t]||{})l[t][d]=Object.fromEntries(Object.entries(l[t][d]).map(([k,v])=>[map[k]||k,v]));
+return l}
+function blank(){const keep=S;S=fresh();marks();const d=S;S=keep;return d}
+function untouched(){const strip=o=>JSON.stringify([o.days,o.goals,o.pages],(k,v)=>k==='id'||k==='from'?undefined:v);return !Object.keys(S.done).length&&strip(S)===strip(blank())}
+let user=null,busy=false,again=false,timer,note='',meta=get('amol_sync')||{};
+const local=save;
+save=()=>{local();if(user){clearTimeout(timer);timer=setTimeout(sync,1500)}};
+const say=t=>{note=t;draw()};
+async function sync(){
+if(!user)return;if(busy){again=true;return}if(!navigator.onLine)return say('অফলাইন। নেট এলে সিঙ্ক হবে।');
+busy=true;const me=user.id;
+try{let done=false;
+for(let n=0;n<4&&!done;n++){
+const snap=copy(S),base=meta.base;
+const {data:row,error}=await db.from('amol_data').select('data,updated_at').eq('user_id',me).maybeSingle();if(error)throw error;
+if(!user||user.id!==me)return;
+const cloud=row&&row.data&&row.data.days?row.data:null;let next=snap;
+if(cloud){if(base)next=merge(base,snap,cloud);else next=untouched()?cloud:merge(undefined,align(snap,cloud),cloud)}
+if(!cloud||!eq(next,cloud)){const rec={user_id:me,data:next,updated_at:new Date().toISOString()};
+const q=row?db.from('amol_data').update(rec).eq('user_id',me).eq('updated_at',row.updated_at):db.from('amol_data').insert(rec);
+const res=await q.select('updated_at');
+if(res.error){if(res.error.code==='23505')continue;throw res.error}
+if(!res.data.length)continue}
+if(!user||user.id!==me)return;
+const now=base?merge(snap,S,next):(eq(S,snap)?next:merge(snap,S,next));
+const changed=!eq(now,S);S=copy(now);meta={uid:me,base:next};local();put('amol_sync',meta);
+if(changed&&!dl.open)render();done=true}
+if(!done)throw 0;say('✓ ক্লাউডে সেভ আছে')}
+catch(e){say('সিঙ্ক হয়নি, ডেটা এই ফোনে আছে। পরে আবার চেষ্টা হবে।')}
+finally{busy=false;if(again){again=false;sync()}}}
+function enter(u){
+if(meta.uid&&meta.uid!==u.id){put('amol_u_'+meta.uid,{S,meta});const old=get('amol_u_'+u.id);S=old?old.S:blank();meta=old?old.meta:{uid:u.id};local();render()}
+else if(!meta.uid){if(!get('amol2_before_login'))put('amol2_before_login',S);meta={uid:u.id}}
+put('amol_sync',meta);user=u;draw();sync()}
+async function logout(){
+await sync();
+const {error}=await db.auth.signOut({scope:'local'});if(error)return say('লগআউট হয়নি। নেট চালু করে আবার চেষ্টা করুন।');
+put('amol_u_'+meta.uid,{S,meta});user=null;meta={};localStorage.removeItem('amol_sync');S=blank();local();note='';render();draw()}
+function draw(){
+if(user){box.innerHTML='<b>অ্যাকাউন্ট</b><small id="em"></small><small id="ms"></small><button id="sy">এখনই সিঙ্ক করুন</button><button id="lo">লগআউট</button>';em.textContent=user.email;ms.textContent=note;sy.onclick=sync;lo.onclick=logout;return}
+if(box.querySelector('#mail')){ms.textContent=note;return}
+box.innerHTML='<b>লগইন / নতুন অ্যাকাউন্ট</b><small>লগইন করলে আপনার হিসাব ক্লাউডে থাকবে।</small><input id="mail" type="email" placeholder="আপনার ইমেইল"><button id="send">লগইন লিংক পাঠান</button><input id="code" inputmode="numeric" placeholder="ইমেইলে কোড থাকলে এখানে দিন"><button id="ver">কোড দিয়ে লগইন</button><small id="ms"></small>';
+ms.textContent=note;
+send.onclick=async()=>{const email=mail.value.trim();if(!email)return;send.disabled=true;say('পাঠানো হচ্ছে…');
+const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});send.disabled=false;say(error?'পাঠানো যায়নি: '+error.message:'ইমেইল দেখুন, লিংকে চাপুন।')};
+ver.onclick=async()=>{const {error}=await db.auth.verifyOtp({email:mail.value.trim(),token:code.value.trim(),type:'email'});if(error)say('কোড মেলেনি বা মেয়াদ শেষ।')}}
+db.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{if(s&&(!user||user.id!==s.user.id))enter(s.user);else if(!s&&user){user=null;say('আবার লগইন করুন।')}}));
+addEventListener('online',sync);document.addEventListener('visibilitychange',sync);setInterval(()=>{if(!document.hidden)sync()},60000);
+draw();
+})();
 </script><script>
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 navigator.serviceWorker.register('sw.js');
