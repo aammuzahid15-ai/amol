@@ -121,7 +121,7 @@ body.green .gg .it.sel .cnt .tap{font-size:40px}
 .drop.big{width:17px;height:25px;background:radial-gradient(circle at 35% 30%,#bfe6ff,#1273c4);box-shadow:0 2px 6px #0b4f8a66}
 .part[data-p="w5p"]:empty{display:none}
 .hn{display:inline-flex;align-items:center;gap:10px}input.pr{width:22px;height:22px;margin:0}
-</style></head><body>
+#pv:disabled{background:#fff!important;color:#b9c2bd!important;box-shadow:none;opacity:.7;pointer-events:none}.db{padding:0 6px!important;gap:4px!important}.db svg{width:34px;height:34px}#dtx{font-size:clamp(10px,3.5vw,15px)!important}.per{display:flex;gap:4px}.per button{flex:1;min-width:0;padding:8px 2px!important;font-size:clamp(11px,3.2vw,14px)!important;margin:0}.stm label{display:block;margin-bottom:10px;font-weight:700}.stm input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px}#serr{color:#c0392b;margin:6px 0}#sdl:disabled{opacity:.4}</style></head><body>
 <div class="hd"><div class="kb" id="kb" aria-label="কাবা শরীফ"><div class="cube" id="cube"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i></div></div><button id="ed">EDIT</button><small>DAILY ISLAMIC AMAL TRACKER</small><h1>আমার আমলনামা</h1><p>নিজের আমল, প্রতিদিনের অগ্রগতি।</p></div><div id="warn" style="color:#c0392b"></div>
 <div class="dt"><button id="pv" aria-label="আগের দিন">‹ আগে</button><input type="date" id="dp"><button id="nx" aria-label="পরের দিন">পরে ›</button></div><div class="bar" id="wk"></div><div class="bar" id="nav"></div><main id="m"></main>
 <section id="bk" hidden><h2>ব্যাকআপ</h2><p><button id="exp">ব্যাকআপ রাখুন</button> <button id="imp">ব্যাকআপ ফিরিয়ে আনুন</button><input type="file" id="f" hidden></p>
@@ -153,6 +153,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){ok=false}
 S=S||fresh();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));ok=true}catch(e){ok=false}
 warn.textContent=ok?'':'এখানে সেভ হচ্ছে না। ফাইলটি ডাউনলোড করে ব্রাউজারে খুলুন।'}
+const FIRST='2026-12-26';let sf='',sto='';
 function dateOf(w){const d=new Date(sel+'T12:00');d.setDate(d.getDate()+(w+1)%7-(d.getDay()+1)%7);return iso(d)}
 const val=(k,id)=>(S.done[k]||{})[id]||0;
 const itemsOf=g=>g.flatMap(s=>s.parts.flatMap(p=>p.items));
@@ -227,7 +228,7 @@ const o={duration:1000,easing:'ease-in-out',fill:'forwards'};el.animate([{transf
 el.querySelector('.tap').animate([{width:'150px',height:'150px'},{width:'58px',height:'58px'}],o);
 document.querySelectorAll('.it.dim').forEach(x=>x.animate([{opacity:.12},{opacity:1}],o));setTimeout(()=>{busy=false;end()},1000)}
 function slide(){if(!m.animate)return;const o={duration:1000,easing:'cubic-bezier(.2,.7,.2,1)'},f=[{opacity:0,transform:'translateX(28px)'},{opacity:1,transform:'none'}];m.animate(f,o);if(view==='bk'){bk.animate(f,o);cr.animate(f,o)}}
-function render(){marks();ed.hidden=false;ed.textContent=edit?'DONE':'EDIT';
+function render(){if(sel<FIRST)sel=FIRST;pv.disabled=sel===FIRST;dp.min=FIRST;marks();ed.hidden=false;ed.textContent=edit?'DONE':'EDIT';
 const TB=[['day','আজকের আমল'],['goal','দৈনন্দিন আমল'],['rep','রিপোর্ট'],['bk','ব্যাকআপ']].concat(S.pages.map(p=>[p.id,p.n]));
 nav.innerHTML=TB.map(([v,t])=>`<button data-v="${v}" class="${view===v?'on':''}">${esc(t)}${edit&&v.startsWith('pg')?' ✎':''}</button>`).join('')+(edit?'<button data-v="add">+ Add More</button>':'');
 let h='';wd=new Date(sel+'T12:00').getDay();dp.value=sel;bk.hidden=cr.hidden=view!=='bk';
@@ -253,10 +254,36 @@ const sum={};l.forEach(x=>{const n=nk(x.n);all[n]=all[n]||[x.n.trim(),0];all[n][
 list+=`<section><b>${FULL[d.getDay()]} ${bn(d.getDate())} ${MO[d.getMonth()]}</b><div class="rm">${bn(a)} / ${bn(l.length)} আমল টিক দেওয়া</div><div class="pg"><i style="width:${l.length?a/l.length*100:0}%"></i></div><details ${per===1?'open':''}><summary>কোনটা কতবার পড়েছেন</summary>${Object.values(sum).map(([n,v])=>`<div class="dr"><span>${esc(n)}</span><b>${bn(v)} বার</b></div>`).join('')}</details></section>`}
 const card=(t,v)=>`<section><div class="rm">${t}</div><strong>${v}</strong></section>`,num=n=>bn(n.toLocaleString('en-IN'));
 const dr=(n,v)=>`<div class="dr"><span>${esc(n)}</span><b>${v}</b></div>`,pl=PN.map((n,j)=>dr(n+' নামাজ',per===1?(pr[j]?'হ্যাঁ':'না'):bn(pr[j])+' দিন')).join('');
-const top=h=`<h2>আমলের রিপোর্ট</h2><div class="per">${[[1,'দৈনিক'],[7,'সাপ্তাহিক'],[30,'মাসিক'],[90,'৩ মাস']].map(([n,t])=>`<button data-per="${n}" class="${per===n?'on':''}">${t}</button>`).join('')}</div>`;
+const top=h=`<h2>আমলের রিপোর্ট</h2><div class="per">${[[1,'দৈনিক'],[7,'সাপ্তাহিক'],[30,'মাসিক'],[90,'৩ মাস'],[0,'স্টেটমেন্ট নিন']].map(([n,t])=>`<button data-per="${n}" class="${per===n?'on':''}">${t}</button>`).join('')}</div>`;
 h=top+`<div class="grid">${card('ট্র্যাক করা দিন',bn(tr))}${card('সম্পন্ন টিক',bn(dn))}${card('মোট পড়া হয়েছে',num(cv)+' বার')}${card('আমল পড়েছেন',bn(names.size)+'টা')}${card('সমাপ্তির হার',bn(tot?Math.round(dn/tot*100):0)+'%')}${card('পড়েননি',bn(tot?100-Math.round(dn/tot*100):0)+'%')}</div><section>${pl}</section>${Object.entries(qs).sort((a,b)=>b[0].includes('ওয়াক্ত')-a[0].includes('ওয়াক্ত')).map(e=>e[1]).map(([n,y,no])=>`<section class="qb"><b>${esc(qt(n))}</b>${per===1?`<div class="dr"><span>${y?'হ্যাঁ':'না'}</span></div>`:`<div class="dr"><span>হ্যাঁ</span><b>${bn(y)} দিন</b></div><div class="dr"><span>না</span><b>${bn(no)} দিন</b></div>`}</section>`).join('')}<p class="rm">${per===1?fd(st):fd(st)+' – '+fd(end)}</p>${list}`;
-if(per!==1)h=top+`<section>${pl}${Object.values(qs).map(([n,y,no])=>dr(qt(n),'হ্যাঁ '+bn(y)+' দিন, না '+bn(no)+' দিন')).join('')}${Object.values(all).map(([n,v])=>dr(n,bn(v)+' বার')).join('')}</section>`}
-m.innerHTML=h;fill()}
+if(per!==1)h=top+`<section>${pl}${Object.values(qs).map(([n,y,no])=>dr(qt(n),'হ্যাঁ '+bn(y)+' দিন, না '+bn(no)+' দিন')).join('')}${Object.values(all).map(([n,v])=>dr(n,bn(v)+' বার')).join('')}</section>`
+if(per===0){const t=today()<FIRST?FIRST:today();sf=sf||FIRST;sto=sto||t;h=top+`<section class="stm"><label>শুরুর তারিখ<input type="date" id="sf" min="${FIRST}" max="${t}" value="${sf}"></label><label>শেষের তারিখ<input type="date" id="sto" min="${FIRST}" max="${t}" value="${sto}"></label><div class="rm">একবারে সর্বোচ্চ ৬ মাস</div><div id="serr"></div><button id="sdl" class="fin">⬇ PDF ডাউনলোড</button></section>`}}
+m.innerHTML=h;if(view==='rep'&&per===0){const f=m.querySelector('#sf'),g=m.querySelector('#sto'),btn=m.querySelector('#sdl'),er=m.querySelector('#serr');
+const chk=()=>{sf=f.value;sto=g.value;let msg='';if(!sf||!sto)msg='দুটো তারিখই দিন';else if(sf<FIRST)msg='২৬/১২/২০২৬ থেকে শুরু করা যাবে';else if(sto<sf)msg='শেষের তারিখ শুরুর পরে হতে হবে';else{const x=new Date(sf+'T12:00');x.setMonth(x.getMonth()+6);if(sto>=iso(x))msg='৬ মাসের বেশি নেওয়া যাবে না'}er.textContent=msg;btn.disabled=!!msg};
+f.onchange=g.onchange=chk;btn.onclick=()=>statement(sf,sto);chk()}fill()}
+function statement(a,b){const all={},qs={},pr=[0,0,0,0,0,0];
+for(let d=new Date(a+'T12:00');iso(d)<=b;d.setDate(d.getDate()+1)){const key=iso(d),own=itemsOf(S.days[d.getDay()]),l=[...own,...pageItems().filter(x=>val(key,x.id)||key>=x.from),...S.goals].filter(x=>!x.q),day={};
+l.forEach(x=>{const n=nk(x.n);all[n]=all[n]||[x.n.trim(),0,0];const r=val(key,x.id);all[n][1]+=r;if(r)day[n]=1});Object.keys(day).forEach(n=>all[n][2]++);
+[...own,...pageItems(),...S.goals].filter(x=>x.q&&!x.nr).forEach(x=>{const r=val(key,x.id);if(key>today()||(!r&&key<x.from))return;const n=nk(x.n);qs[n]=qs[n]||[x.n,0,0];qs[n][r?1:2]++});
+PN.forEach((n,j)=>{if(val(key,'pr'+j))pr[j]++})}
+const fd=k=>bn(k.split('-').reverse().join('/')),W=1240,H=1754,pages=[];let c,g,y;
+const F=(z,w)=>g.font=(w||400)+' '+z+'px "Noto Sans Bengali","Hind Siliguri",sans-serif';
+const page=()=>{c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push(c);y=90};
+const text=(t,x,al)=>{g.textAlign=al||'left';g.fillText(t,x,y)};
+const row=(cols,head)=>{F(28,head?700:400);const words=cols[0].split(' '),lines=[''];words.forEach(w=>{const i=lines.length-1,t=lines[i]?lines[i]+' '+w:w;if(g.measureText(t).width>700&&lines[i])lines.push(w);else lines[i]=t});
+const h=lines.length*40+18;if(y+h>H-70){page();F(28,head?700:400)}if(head){g.fillStyle='#e3f4ea';g.fillRect(60,y-36,W-120,h)}g.fillStyle='#14241d';
+text(cols[1]||'',960,'right');text(cols[2]||'',1160,'right');lines.forEach(t=>{text(t,80);y+=40});y+=18;g.fillStyle='#d5e3db';g.fillRect(60,y-40,W-120,1)};
+const title=t=>{if(y>H-220)page();y+=40;F(34,700);g.fillStyle='#186a4a';text(t,60);y+=60};
+page();F(52,700);g.fillStyle='#186a4a';text('আমার আমলনামা',W/2,'center');y+=60;F(30);g.fillStyle='#14241d';text('স্টেটমেন্ট: '+fd(a)+' – '+fd(b),W/2,'center');y+=30;
+title('নামাজ');row(['ওয়াক্ত','','কতদিন'],1);PN.forEach((n,j)=>row([n,'',bn(pr[j])+' দিন']));
+title('আমল ও দোয়া');row(['নাম','কতদিন','মোট বার'],1);Object.values(all).forEach(([n,v,k])=>row([n,bn(k)+' দিন',bn(v)+' বার']));
+if(Object.keys(qs).length){title('প্রশ্ন');row(['প্রশ্ন','হ্যাঁ','না'],1);Object.values(qs).forEach(([n,p,q])=>row([qt(n),bn(p)+' দিন',bn(q)+' দিন']))}
+const u=URL.createObjectURL(pdf(pages)),l=document.createElement('a');l.href=u;l.download='amolnama-'+a+'_'+b+'.pdf';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function pdf(cs){const parts=[],off=[];let len=0;const put=x=>{const u=typeof x==='string'?new TextEncoder().encode(x):x;parts.push(u);len+=u.length},obj=(n,d,bin)=>{off[n]=len;put(n+' 0 obj\n'+d);if(bin){put('\nstream\n');put(bin);put('\nendstream')}put('\nendobj\n')};
+put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${cs.length}/Kids[${cs.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+cs.forEach((c,i)=>{const n=3+i*3,j=Uint8Array.from(atob(c.toDataURL('image/jpeg',.9).split(',')[1]),x=>x.charCodeAt(0)),q='q 595 0 0 842 0 0 cm /I Do Q';
+obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);obj(n+1,`<</Length ${q.length}>>`,q);obj(n+2,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>`,j)});
+const x=len,N=3+cs.length*3;put('xref\n0 '+N+'\n0000000000 65535 f \n');for(let i=1;i<N;i++)put(String(off[i]).padStart(10,'0')+' 00000 n \n');put(`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
 function tabForm(v,label){const p=S.pages.find(x=>x.id===v),add=v==='add';
 dl.innerHTML=`<div tabindex="-1" autofocus></div><input id="nm" placeholder="পেজের নাম" value="${add?'':esc(label)}"><button data-t="save">সেভ করুন</button>${add?'':'<button data-t="open">এই পেজ খুলে এডিট করুন</button>'}${p?'<button data-del="1">পেজ মুছুন</button>':''}<button data-t="x">বাতিল</button>`;
 dl.onclick=e=>{const t=e.target.dataset.t,del=e.target.dataset.del,name=t==='save'?nm.value.trim():'';
@@ -459,7 +486,7 @@ const g=await navigator.serviceWorker?.getRegistration();if(g)await g.update().c
 try{sessionStorage.cu=1}catch(e){}location.reload()}catch(e){cu.disabled=false;tell('আপডেট আনা যায়নি। একটু পরে আবার চেষ্টা করুন।')}}})();
 </script><script>for(const e of ['gesturestart','gesturechange'])document.addEventListener(e,x=>x.preventDefault(),{passive:false});document.addEventListener('touchmove',x=>{if(x.touches.length>1)x.preventDefault()},{passive:false})</script><script>
 (()=>{const d=document.querySelector('input[type=date]');if(!d)return;const b=document.createElement('div');b.className='db';d.before(b);
-b.innerHTML='<span id="dtx" aria-hidden="true"></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';b.append(d);
+b.innerHTML='<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#e3f4ea"/><g fill="none" stroke="#17705a" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="11" width="22" height="20" rx="4"/><path d="M9 17h22M15 8v6M25 8v6"/></g><path d="M21.5 19.5a5 5 0 1 0 4.5 7.5a4.2 4.2 0 0 1-4.5-7.5z" fill="#c98a1b"/></svg><span id="dtx" aria-hidden="true"></span>';b.append(d);
 const t=b.querySelector('#dtx'),N=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
 const show=()=>{const v=d.value;t.textContent=v?N[new Date(v+'T12:00').getDay()]+' - '+v.split('-').reverse().join('/'):''};
 d.addEventListener('click',()=>{try{d.showPicker()}catch(e){}});
