@@ -110,6 +110,7 @@ body.green .gg .it:not(.sel) label span{font-size:14px;line-height:1.35}.gg .it:
 body.green .gg .it:not(.sel) .cnt .tap{width:58px;height:58px;font-size:17px;border-width:3px}
 #up{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;max-width:536px;margin:auto;padding:14px;border:0;border-radius:16px;background:#186a4a;color:#fff;font:700 16px "Noto Sans Bengali",sans-serif}
 #bk{padding:8px 10px!important;margin-bottom:0!important}#bk>h2{display:none}#bk>p{margin:8px 0 0!important}#ac{margin:0!important;padding:0 0 8px!important}#ac .lc{padding:10px 12px 12px;border-radius:22px}#ac .lc>b{font-size:17px;line-height:1.3}#ac .lc small:not(#ms){font-size:13px;line-height:1.3}#ac small:empty{display:none}#ac .lc button,#ac .lc #gg,#ac .lc #mail,#ac .lc #send{min-height:40px;height:40px;margin:6px 0 0;padding-top:0;padding-bottom:0}#ac .lc .or{margin:4px 0 0;line-height:1.2;font-size:13px}#cr{margin:0 auto!important;padding:6px 0!important;font-size:12px!important;line-height:1.35!important}#cr *{margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;font-size:12px!important;line-height:1.35!important}body:has(#bk:not([hidden])){padding-bottom:0!important;min-height:0!important}#bk{padding:4px 8px!important;margin-top:8px!important}#ac{padding-bottom:4px!important}#ac .lc{padding:6px 10px 8px}#ac .lc button,#ac .lc #gg,#ac .lc #mail,#ac .lc #send{height:36px;min-height:36px;margin-top:5px}#ac .lc .or{margin-top:2px}#bk>p{margin-top:4px!important}#bk>p button{margin-top:0;margin-bottom:0;min-height:32px;padding-top:3px;padding-bottom:3px}#cr{padding:3px 0 0!important}
+#ac .pf{background:#fff;color:#14241d;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 8px 10px}.pf .av{position:relative;width:72px;height:72px}.pf #avl,.pf #avi{width:72px;height:72px;border-radius:50%;box-sizing:border-box;border:4px solid #e3f4ea}.pf #avl{display:flex;align-items:center;justify-content:center;background:#1c7a53;color:#fff;font-size:28px}.pf #avi{object-fit:cover;display:block}.pf [hidden]{display:none!important}.pf .av label{position:absolute;right:-4px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#e3f4ea;color:#14533a;display:flex;align-items:center;justify-content:center;cursor:pointer}.pf .in{margin-top:8px;font-size:13px;color:#1c7a53}.pf #em{font-weight:700;font-size:15px;overflow-wrap:anywhere;max-width:100%}.pf #ms{margin-top:6px;padding:3px 12px;border-radius:999px;font-size:12px;background:#fff4dc;color:#7a5200}.pf #ms.ok{background:#e3f4ea;color:#14663f}.pf #pm{font-size:12px;color:#5b6b63;margin-top:4px}#ac .pf #lo{margin:10px 0 0;min-height:36px;padding:4px 24px;border-radius:999px;border:1px solid #1c7a53;background:#fff;color:#14533a}
 </style></head><body>
 <div class="hd"><div class="kb" id="kb" aria-label="কাবা শরীফ, টেনে ঘোরানো যায়"><div class="cube" id="cube"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i></div></div><button id="ed">EDIT</button><small>DAILY ISLAMIC AMAL TRACKER</small><h1>আমার আমলনামা</h1><p>নিজের আমল, প্রতিদিনের অগ্রগতি।</p></div><div id="warn" style="color:#c0392b"></div>
 <div class="dt"><button id="pv">‹ আগের দিন</button><input type="date" id="dp"><button id="nx">পরের দিন ›</button></div><div class="bar" id="wk"></div><div class="bar" id="nav"></div><main id="m"></main>
@@ -361,9 +362,31 @@ put('amol_sync',meta);user=u;draw();sync()}
 async function logout(){
 await sync();
 const {error}=await db.auth.signOut({scope:'local'});if(error)return say('লগআউট হয়নি। নেট চালু করে আবার চেষ্টা করুন।');
-put('amol_u_'+meta.uid,{S,meta});user=null;meta={};localStorage.removeItem('amol_sync');S=blank();local();note='';render();draw()}
+put('amol_u_'+meta.uid,{S,meta});localStorage.removeItem(picKey(meta.uid));pic='';picFor='';user=null;meta={};localStorage.removeItem('amol_sync');S=blank();local();note='';render();draw()}
+let pic='',picFor='',picMsg='';
+const picKey=id=>'amol_pic_'+id;
+const toURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+function profile(){
+if(!box.querySelector('.pf')){box.innerHTML='<div class="pf"><div class="av"><span id="avl"></span><img id="avi" alt="প্রোফাইল ছবি" hidden><label for="avf" aria-label="ছবি বদলান"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></label><input type="file" id="avf" accept="image/*" hidden></div><div class="in">লগইন আছেন</div><div id="em"></div><div id="ms" role="status"></div><div id="pm" role="status"></div><button type="button" id="lo">লগআউট</button></div>';
+lo.onclick=logout;avf.onchange=upload}
+const id=user.id;if(picFor!==id){picFor=id;picMsg='';pic=get(picKey(id))||'';loadPic(id)}
+const m0=user.user_metadata||{};
+em.textContent=user.email;avl.textContent=((m0.full_name||m0.name||user.email||'?').trim()[0]||'?').toUpperCase();
+if(pic){avi.src=pic;avi.hidden=false;avl.hidden=true}else{avi.hidden=true;avl.hidden=false}
+ms.textContent=note||'সিঙ্ক হচ্ছে…';ms.className=note.startsWith('✓')?'ok':'';pm.textContent=picMsg}
+async function loadPic(id){try{const {data,error}=await db.storage.from('avatars').download(id+'/avatar.jpg');if(error||!data)return;
+const u=await toURL(data);if(!user||user.id!==id)return;pic=u;try{put(picKey(id),u)}catch(e){}draw()}catch(e){}}
+async function upload(){const f=avf.files[0];avf.value='';if(!f||!user)return;const id=user.id,tell=t=>{picMsg=t;draw()};
+if(!navigator.onLine)return tell('ছবি দিতে ইন্টারনেট চালু করুন।');tell('ছবি আপলোড হচ্ছে…');
+try{const src=URL.createObjectURL(f),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=src});
+const c=document.createElement('canvas'),n=Math.min(im.width,im.height);c.width=c.height=256;
+c.getContext('2d').drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,256,256);URL.revokeObjectURL(src);
+const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));
+const {error}=await db.storage.from('avatars').upload(id+'/avatar.jpg',blob,{upsert:true,contentType:'image/jpeg',cacheControl:'0'});if(error)throw error;
+const u=await toURL(blob);if(!user||user.id!==id)return;pic=u;try{put(picKey(id),u)}catch(e){}tell('')}
+catch(e){tell('ছবি আপলোড হয়নি। আবার চেষ্টা করুন।')}}
 function draw(){
-if(user){box.innerHTML='<b>অ্যাকাউন্ট</b><small id="em"></small><small id="ms"></small><button id="sy">এখনই সিঙ্ক করুন</button><button id="lo">লগআউট</button>';em.textContent=user.email;ms.textContent=note;sy.onclick=sync;lo.onclick=logout;return}
+if(user){profile();return}
 if(box.querySelector('#mail')){ms.textContent=note;return}
 box.innerHTML='<div class="lc"><b>লগইন করুন</b><small>আপনার হিসাব ক্লাউডে থাকবে</small><button type="button" id="gg"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.3 38 47 31.9 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg><span>Google দিয়ে চালিয়ে যান</span></button><div class="or">— অথবা —</div><input id="mail" type="email" placeholder="আপনার ইমেইল"><button id="send">লগইন লিংক পাঠান</button><input id="code" hidden inputmode="numeric" placeholder="ইমেইলে কোড থাকলে এখানে দিন"><button id="ver" hidden>কোড দিয়ে লগইন</button><small id="ms"></small></div>';
 gg.onclick=async()=>{if(!navigator.onLine)return say('ইন্টারনেট চালু করে আবার চেষ্টা করুন।');gg.disabled=true;say('Google-এ নেওয়া হচ্ছে…');
