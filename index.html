@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>আমার আমল</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#10281e"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#fff;--card:#fff;--ink:#17202e;--mute:#66728a;--accent:#0a7aff;--soft:#f3f8ff;--line:#dbe7f7;color-scheme:light}
@@ -113,6 +113,9 @@ body.green .gg .it:not(.sel) .cnt .tap{width:58px;height:58px;font-size:17px;bor
 #ac .pf{background:#fff;color:#14241d;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 8px 10px}.pf .av{position:relative;width:72px;height:72px}.pf #avl,.pf #avi{width:72px;height:72px;border-radius:50%;box-sizing:border-box;border:4px solid #e3f4ea}.pf #avl{display:flex;align-items:center;justify-content:center;background:#1c7a53;color:#fff;font-size:28px}.pf #avi{object-fit:cover;display:block}.pf [hidden]{display:none!important}.pf .av label{position:absolute;right:-4px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#e3f4ea;color:#14533a;display:flex;align-items:center;justify-content:center;cursor:pointer}.pf .in{margin-top:8px;font-size:13px;color:#1c7a53}.pf #em{font-weight:700;font-size:15px;overflow-wrap:anywhere;max-width:100%}.pf #ms{margin-top:6px;padding:3px 12px;border-radius:999px;font-size:12px;background:#fff4dc;color:#7a5200}.pf #ms.ok{background:#e3f4ea;color:#14663f}.pf #pm{font-size:12px;color:#5b6b63;margin-top:4px}#ac .pf #lo{margin:10px 0 0;min-height:36px;padding:4px 24px;border-radius:999px;border:1px solid #1c7a53;background:#fff;color:#14533a}
 #bk>p{display:flex;gap:6px;justify-content:center}#bk>p button{flex:1;font-size:13px;padding-left:4px;padding-right:4px;margin-left:0;margin-right:0;white-space:nowrap}#cut{position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:520px;margin:auto;padding:12px;border-radius:14px;background:#14533a;color:#fff;text-align:center}
 #bk>p{display:none!important}#ub{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;background:#fff;color:#14241d;border:1px solid #cfe5d9;border-radius:16px;text-align:left}#ub>span{width:36px;height:36px;border-radius:50%;background:#e3f4ea;color:#14533a;display:flex;align-items:center;justify-content:center;flex:none}#ub>div{flex:1;min-width:0;line-height:1.35}#ub b{display:block;font-size:14px}#ub small{display:block;font-size:12px;color:#5b6b63}#bk #ub button{flex:none;width:auto;margin:0;min-height:34px;padding:4px 12px;border:1px solid #1c7a53;border-radius:999px;background:#fff;color:#14533a;font-size:13px;white-space:nowrap}
+html,body,body *{touch-action:pan-x pan-y}#dl .kd{display:flex;gap:8px;margin-bottom:8px}#dl .kd button{flex:1;margin:0}#dl .kd button.on{background:#186a4a;color:#fff}#dl [hidden]{display:none!important}
+.two{display:flex;gap:8px}.two .add{flex:1}
+input[type=date]::-webkit-datetime-edit{opacity:0}#dtx{position:absolute;transform:translateY(-50%);pointer-events:none;white-space:nowrap}
 </style></head><body>
 <div class="hd"><div class="kb" id="kb" aria-label="কাবা শরীফ, টেনে ঘোরানো যায়"><div class="cube" id="cube"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i></div></div><button id="ed">EDIT</button><small>DAILY ISLAMIC AMAL TRACKER</small><h1>আমার আমলনামা</h1><p>নিজের আমল, প্রতিদিনের অগ্রগতি।</p></div><div id="warn" style="color:#c0392b"></div>
 <div class="dt"><button id="pv">‹ আগের দিন</button><input type="date" id="dp"><button id="nx">পরের দিন ›</button></div><div class="bar" id="wk"></div><div class="bar" id="nav"></div><main id="m"></main>
@@ -172,7 +175,7 @@ const o={duration:1000,easing:'ease-in-out'};el.animate([{transform:'scale(.92)'
 el.querySelector('.tap').animate([{width:'58px',height:'58px'},{width:'150px',height:'150px'}],o);
 document.querySelectorAll('.it.dim').forEach(x=>x.animate([{opacity:1},{opacity:.12}],o));el.scrollIntoView({behavior:'smooth',block:'center'})}
 const TQ=/সালাতুল\s*তাসব[িী]হ|তাসব[িী]হের?\s*নামাজ/;
-const qt=n=>n.replace(/\s*(পড়েছেন)?\??$/,'')+(/নামাজ/.test(n)?'':' নামাজ')+' পড়েছেন?';
+const qt=n=>{const t=n.trim().replace(/\s*\?+$/,'');if(/(ছেন|কি)$/.test(t))return t+'?';if(/করা$/.test(t))return t.replace(/করা$/,'করেছেন?');if(/নামাজ|সালাত|ওয়াক্ত/.test(t))return t+(/নামাজ/.test(t)?'':' নামাজ')+' পড়েছেন?';return t+'?'};
 const pg=()=>S.pages.find(p=>p.id===view),secs=()=>pg()?pg().secs:S.days[wd],pageItems=()=>S.pages.flatMap(p=>itemsOf(p.secs));
 const TSB=/সালাতুল\s*তা(সব|সভ|জব|বজ)|তা(সব|জব|বজ)[িী]হ?(ের|র)?\s*নামাজ/;
 function tsb(){if(S.tsb)return;S.tsb=true;const old=new Set();
@@ -225,9 +228,9 @@ wk.innerHTML=ORDER.map(w=>`<button data-w="${w}" class="${w===wd?'on':''}">${['�
 const k=sel,off=k>today()?'disabled':'';
 if(view==='day'||pg()){h=``;
 secs().forEach(s=>{const a=itemsOf([s]);
-if(a.length&&s.parts.length===1&&a.every(x=>x.q)){h+=`<section data-s="${s.id}">${a.map(x=>{const r=(S.done[k]||{})[x.id];return `<h2>${esc(qt(x.n))}${edit?'<button class="e" data-a="sec">✎</button>':''}</h2><div class="it" data-id="${x.id}"><div class="yn"><button data-ans="1" class="${r===1?'on':''}" ${off}>হ্যাঁ</button><button data-ans="0" class="${r===0?'on':''}" ${off}>না</button></div></div>`}).join('')}</section>`;return}
+if(a.length===1&&s.parts.length===1&&a[0].q){h+=`<section data-s="${s.id}">${a.map(x=>{const r=(S.done[k]||{})[x.id];return `<h2>${esc(qt(x.n))}${edit?'<button class="e" data-a="sec">✎</button>':''}</h2><div class="it" data-id="${x.id}"><div class="yn"><button data-ans="1" class="${r===1?'on':''}" ${off}>হ্যাঁ</button><button data-ans="0" class="${r===0?'on':''}" ${off}>না</button></div></div>`}).join('')}</section>`;return}
 const all=a.length>0&&a.every(x=>val(k,x.id)>=x.c||(x.q&&(S.done[k]||{})[x.id]!==undefined)),fin=all&&!!((S.fin||{})[k]||{})[s.id],shut=fin&&!edit&&!opened.has(k+s.id);h+=`<section data-s="${s.id}"><h2>${esc(s.n)}<span>${bn(a.filter(x=>val(k,x.id)>=x.c).length)}/${bn(a.length)} ${edit?'<button class="e" data-a="sec">✎</button>':''}${fin&&!edit?`<button class="ar" data-a="tog" aria-label="খুলুন বা গুটান">${shut?'▼':'▲'}</button>`:''}</span></h2>`+
-(shut?[]:s.parts).map(p=>`<div class="part" data-p="${p.id}">${p.n?`<h3>${esc(p.n)}${edit?'<button class="e" data-a="part">✎</button>':''}</h3>`:''}${p.items.map(x=>row(x,k,fin?'disabled':off)).join('')}${p.id==='w5p'||p.id==='tsp'?'':addBtn('newitem','আমল যোগ করুন')}</div>`).join('')+(edit?addBtn('newpart','নতুন অংশ'):'')+(all&&!fin&&!off?'<button class="fin" data-a="fin">✓ সম্পূর্ণ করেছেন</button>':'')+(fin&&edit?'<button class="fin" data-a="unfin">আবার খুলুন</button>':'')+'</section>'});
+(shut?[]:s.parts).map(p=>`<div class="part" data-p="${p.id}">${p.n&&!(!edit&&p.items.length===1&&p.items[0].q&&qt(p.items[0].n)===qt(p.n))?`<h3>${esc(p.n)}${edit?'<button class="e" data-a="part">✎</button>':''}</h3>`:''}${p.items.map(x=>row(x,k,fin?'disabled':off)).join('')}${p.id==='w5p'||p.id==='tsp'?'':addBtn('newitem','আমল যোগ করুন')}</div>`).join('')+(edit?'<div class="two">'+addBtn('adda','আমল যোগ')+addBtn('addq','প্রশ্ন যোগ')+'</div>'+addBtn('newpart','শিরোনামসহ নতুন অংশ'):'')+(all&&!fin&&!off?'<button class="fin" data-a="fin">✓ সম্পূর্ণ করেছেন</button>':'')+(fin&&edit?'<button class="fin" data-a="unfin">আবার খুলুন</button>':'')+'</section>'});
 h+=addBtn('newsec','নতুন ভাগ (যেমন সালাতুল তাসবিহ)')}
 else if(view==='goal'){h=`<section class="gg">${S.goals.map(x=>row(x,k,'')).join('')||'যেমন: আস্তাগফিরুল্লাহ ৫০০ বার। যোগ করতে উপরের EDIT চাপুন।'}</section>${addBtn('newgoal','লক্ষ্য যোগ করুন')}`}
 else if(view==='rep'){const b=new Date(sel+'T12:00'),st=new Date(b);
@@ -237,7 +240,7 @@ const fd=d=>bn(d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()),MO=['জা
 const names=new Set(),qs={};let tr=0,dn=0,tot=0,cv=0,ct=0,list='',end;
 for(let i=0;i<len;i++){const d=new Date(st);d.setDate(st.getDate()+i);end=d;const key=iso(d),own=itemsOf(S.days[d.getDay()]),l=[...own,...pageItems().filter(x=>val(key,x.id)||key>=x.from),...S.goals].filter(x=>!x.q),a=l.filter(x=>eff(key,x)>=x.c).length;
 if(l.some(x=>val(key,x.id)))tr++;dn+=a;tot+=l.length;l.forEach(x=>{const r=val(key,x.id);cv+=r;if(r)names.add(nk(x.n))});
-[...own,...pageItems(),...S.goals].filter(x=>x.q).forEach(x=>{const r=val(key,x.id);if(key>today()||(!r&&key<x.from))return;const n=nk(x.n);qs[n]=qs[n]||[x.n,0,0];qs[n][r?1:2]++});
+[...own,...pageItems(),...S.goals].filter(x=>x.q&&!x.nr).forEach(x=>{const r=val(key,x.id);if(key>today()||(!r&&key<x.from))return;const n=nk(x.n);qs[n]=qs[n]||[x.n,0,0];qs[n][r?1:2]++});
 const sum={};l.forEach(x=>{const n=nk(x.n);sum[n]=sum[n]||[x.n.trim(),0];sum[n][1]+=val(key,x.id)});
 list+=`<section><b>${FULL[d.getDay()]} ${bn(d.getDate())} ${MO[d.getMonth()]}</b><div class="rm">${bn(a)} / ${bn(l.length)} আমল টিক দেওয়া</div><div class="pg"><i style="width:${l.length?a/l.length*100:0}%"></i></div><details ${per===1?'open':''}><summary>কোনটা কতবার পড়েছেন</summary>${Object.values(sum).map(([n,v])=>`<div class="dr"><span>${esc(n)}</span><b>${bn(v)} বার</b></div>`).join('')}</details></section>`}
 const card=(t,v)=>`<section><div class="rm">${t}</div><strong>${v}</strong></section>`,num=n=>bn(n.toLocaleString('en-IN'));
@@ -251,25 +254,39 @@ if(del){S.pages=S.pages.filter(x=>x.id!==v);view='day'}else if(t==='open')view=v
 if(add){const n={id:'pg'+uid(),n:name,secs:[]};S.pages.push(n);view=n.id}else if(p)p.n=name;else S.tabs[v]=name}else if(t!=='x')return;
 focus=null;save();render();dl.close()};dl.showModal()}
 function form(type,sid,pid,id){
+const direct=type==='adda'||type==='addq',asQ=type==='addq';if(direct)type='newitem';
 const isNew=type.startsWith('new'),t=type.replace('new',''),goal=t==='goal'||view==='goal';
 const find=g=>{if(goal)return[S.goals,S.goals.find(x=>x.id===id)];const s=g.find(x=>x.id===sid),p=s&&s.parts.find(x=>x.id===pid);
 if(t==='sec')return[g,s];if(t==='part')return[s&&s.parts,p];return[p&&p.items,p&&p.items.find(x=>x.id===id)]};
 const cur=isNew?null:find(secs())[1],isItem=goal||t==='item';
+const pick=!direct&&isNew&&!goal&&(t==='item'||t==='sec'),solo=t==='sec'&&cur&&cur.parts.length===1&&cur.parts[0].items.length===1&&cur.parts[0].items[0].q?cur.parts[0].items[0]:null;
 const scopes=goal||pg()?[['all','সেভ করুন']]:[['all','সব দিনের জন্য'],['one','শুধু '+WD[wd]+'বারের জন্য']];
-dl.innerHTML=`<div tabindex="-1" autofocus></div><input id="nm" placeholder="নাম" value="${cur?esc(cur.n):''}">${isItem?`<input id="ct" inputmode="numeric" placeholder="কতবার" value="${cur?cur.c:''}">`:''}
+dl.innerHTML=`<div tabindex="-1" autofocus></div>${pick?'<div class="kd"><button data-k="0" class="on">আমল</button><button data-k="1">প্রশ্ন (হ্যাঁ/না)</button></div>':''}${pick&&t==='sec'?'<input type="checkbox" id="qq" hidden>':''}<input id="nm" placeholder="নাম" value="${cur?esc(solo?solo.n:cur.n):''}">${isItem?`<input id="ct" inputmode="numeric" placeholder="কতবার" value="${cur?cur.c:''}">`:''}
 ${goal?`<label class="au"><input type="checkbox" id="au" ${!cur||cur.auto!==false?'checked':''}> আজকের আমল থেকে নিজে যোগ হবে</label>`:''}
-${!goal&&t==='item'?`<label class="au"><input type="checkbox" id="qq" ${cur&&cur.q?'checked':''}> হ্যাঁ/না প্রশ্ন হিসেবে রাখুন</label>`:''}
+${!goal&&t==='item'?`<label class="au" ${pick||direct?'hidden':''}><input type="checkbox" id="qq" ${cur&&cur.q?'checked':''}> হ্যাঁ/না প্রশ্ন হিসেবে রাখুন</label>`:''}
 ${scopes.map(([v,l])=>`<button data-save="${v}">${l}</button>`).join('')}
-${isNew?'':'<div class="mv"><button data-mv="-1">উপরে সরান</button><button data-mv="1">নিচে সরান</button></div>'+scopes.map(([v,l])=>`<button data-del="${v}">মুছুন${goal||pg()?'':' ('+l+')'}</button>`).join('')}<button data-x="1">বাতিল</button>`;
-dl.onclick=e=>{const b=e.target.dataset;if(b.x)return dl.close();if(!b.save&&!b.del&&!b.mv)return;
+${!isNew&&t==='part'?scopes.map(([v,l])=>`<button data-nohead="${v}">শুধু শিরোনাম সরান${pg()?'':' ('+l+')'}</button>`).join(''):''}
+${isNew?'':'<div class="mv"><button data-mv="-1">উপরে সরান</button><button data-mv="1">নিচে সরান</button></div>'+scopes.map(([v,l])=>`<button data-del="${v}">${t==='part'?'আমলসহ পুরো অংশ ':''}মুছুন${goal||pg()?'':' ('+l+')'}</button>`).join('')}<button data-x="1">বাতিল</button>`;
+if(!goal&&(t==='item'||t==='sec')){const x=solo||(t==='item'?cur:null),qb=dl.querySelector('#qq');
+if(isNew||(x&&(x.q||t==='item'))){const l=document.createElement('label');l.className='au';l.innerHTML='<input type="checkbox" id="rp"> রিপোর্টে দেখান';
+dl.querySelector('#nm').after(l);l.firstChild.checked=!(x&&x.nr);const vis=()=>{l.hidden=!(solo||direct&&asQ||qb&&qb.checked)};
+if(direct)qb.checked=asQ;vis();dl.onchange=vis;}}
+if(direct){const q=dl.querySelector('#qq'),n=dl.querySelector('#ct');q.checked=asQ;if(asQ){nm.placeholder='প্রশ্নটি লিখুন';if(n)n.hidden=true}}
+dl.onclick=e=>{const b=e.target.dataset;if(b.x)return dl.close();
+if(b.k){const q=b.k==='1';qq.checked=q;const r=dl.querySelector('#rp');if(r)r.parentNode.hidden=!q;dl.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k===b.k));nm.placeholder=q?'প্রশ্নটি লিখুন':'নাম';const n=dl.querySelector('#ct');if(n)n.hidden=q;return}if(!b.save&&!b.del&&!b.mv&&!b.nohead)return;
 const name=nm.value.trim();if(b.save&&!name)return;const c=isItem?Math.max(1,parseInt(en(ct.value))||1):0;
 let made;if(isNew&&b.save)made=goal||t==='item'?item(name+'|'+c):t==='part'?part(name):sec(name,[part('আমল')]);
 if(made&&goal)made.auto=au.checked;
+if(made&&pick&&t==='sec'&&qq.checked){made=sec(name,[part('')]);const q=item(name+'|1');q.q=true;made.parts[0].items.push(q);made.added=true}
 if(made&&!goal&&t==='item'){made.q=qq.checked;if(made.q)made.c=1}
-const which=b.del||b.save,lists=goal?[S.days[wd]]:pg()?[pg().secs]:which==='all'?S.days:[S.days[wd]];
-lists.forEach(g=>{const[list,o]=find(g);if(!list)return;
+const rp=dl.querySelector('#rp'),mark=x=>{if(x&&x.q&&rp){if(rp.checked)delete x.nr;else x.nr=true}};
+if(made){mark(made);if(made.parts)made.parts.forEach(p=>p.items.forEach(mark))}
+const np=direct?part(''):null,which=b.del||b.save||b.nohead,lists=goal?[S.days[wd]]:pg()?[pg().secs]:which==='all'?S.days:[S.days[wd]];
+lists.forEach(g=>{if(direct){const sc=g.find(x=>x.id===sid);if(!sc||!made)return;let p=sc.parts[sc.parts.length-1];
+if(!p||p.n||p.id==='w5p'||p.id==='tsp'){p=JSON.parse(JSON.stringify(np));sc.parts.push(p)}p.items.push(JSON.parse(JSON.stringify(made)));return}
+const[list,o]=find(g);if(!list)return;
 if(made)return list.push(JSON.parse(JSON.stringify(made)));if(!o)return;const i=list.indexOf(o);
-if(b.del)list.splice(i,1);else if(b.mv){const j=i+ +b.mv;if(j>=0&&j<list.length)[list[i],list[j]]=[list[j],list[i]]}else{o.n=name;if(isItem)o.c=c;if(goal)o.auto=au.checked;if(!goal&&t==='item'){o.q=qq.checked;if(o.q)o.c=1}}});
+if(b.nohead)o.n='';else if(b.del)list.splice(i,1);else if(b.mv){const j=i+ +b.mv;if(j>=0&&j<list.length)[list[i],list[j]]=[list[j],list[i]]}else{o.n=name;if(solo&&o.parts[0]&&o.parts[0].items[0])o.parts[0].items[0].n=name;if(isItem)o.c=c;if(solo&&o.parts[0])mark(o.parts[0].items[0]);if(goal)o.auto=au.checked;if(!goal&&t==='item'){o.q=qq.checked;if(o.q)o.c=1;mark(o)}}});
 save();render();dl.close()};
 dl.showModal()}
 nav.onclick=e=>{const v=e.target.dataset.v;if(v&&edit&&(v==='add'||v.startsWith('pg')))return tabForm(v,e.target.textContent.replace(' ✎',''));
@@ -330,7 +347,17 @@ l.days.forEach((g,i)=>list(g,r.days[i]));list(l.goals,r.goals);list(l.pages,r.pa
 for(const t of ['done','fin'])for(const d in l[t]||{})l[t][d]=Object.fromEntries(Object.entries(l[t][d]).map(([k,v])=>[map[k]||k,v]));
 return l}
 function blank(){const keep=S;S=fresh();marks();const d=S;S=keep;return d}
-function untouched(){const strip=o=>JSON.stringify([o.days,o.goals,o.pages],(k,v)=>k==='id'||k==='from'?undefined:v);return !Object.keys(S.done).length&&strip(S)===strip(blank())}
+const shape=o=>JSON.stringify([o.days,o.goals,o.pages],(k,v)=>k==='id'||k==='from'?undefined:v);
+function untouched(){if(Object.keys(S.done).length)return false;const a=shape(S);return a===get('amol_tpl')||a===shape(blank())}
+// shared default list: the owner's arrangement, given to people who have not changed anything yet
+const OWNER='aammuzahid05@gmail.com';let pushed='';
+async function tpl(){try{if((user&&user.email===OWNER)||!untouched())return;
+const {data}=await db.from('amol_default').select('data').eq('id',1).maybeSingle();const t=data&&data.data;
+if(!t||!t.days||(user&&user.email===OWNER)||!untouched())return;
+const d=copy(t),now=today(),walk=o=>{if(!obj(o))return;if(o.from!==undefined)o.from=now;Object.values(o).forEach(walk)};walk(d);
+S={...S,days:d.days,goals:d.goals||[],pages:d.pages||[]};render();local();put('amol_tpl',shape(S))}catch(e){}}
+async function share(){if(!user||user.email!==OWNER)return;const data={days:S.days,goals:S.goals,pages:S.pages},now=JSON.stringify(data);if(now===pushed)return;
+try{const {error}=await db.from('amol_default').upsert({id:1,data,updated_at:new Date().toISOString()});if(!error)pushed=now}catch(e){}}
 let user=null,busy=false,again=false,timer,note='',meta=get('amol_sync')||{};
 const local=save;
 save=()=>{local();if(user){clearTimeout(timer);timer=setTimeout(sync,1500)}};
@@ -354,17 +381,17 @@ if(!user||user.id!==me)return;
 const now=base?merge(snap,S,next):(eq(S,snap)?next:merge(snap,S,next));
 const changed=!eq(now,S);S=copy(now);meta={uid:me,base:next};local();put('amol_sync',meta);
 if(changed&&!dl.open)render();done=true}
-if(!done)throw 0;say('✓ ক্লাউডে সেভ আছে')}
+if(!done)throw 0;say('✓ ক্লাউডে সেভ আছে');share()}
 catch(e){say('সিঙ্ক হয়নি, ডেটা এই ফোনে আছে। পরে আবার চেষ্টা হবে।')}
 finally{busy=false;if(again){again=false;sync()}}}
 function enter(u){
 if(meta.uid&&meta.uid!==u.id){put('amol_u_'+meta.uid,{S,meta});const old=get('amol_u_'+u.id);S=old?old.S:blank();meta=old?old.meta:{uid:u.id};local();render()}
 else if(!meta.uid){if(!get('amol2_before_login'))put('amol2_before_login',S);meta={uid:u.id}}
-put('amol_sync',meta);user=u;draw();sync()}
+put('amol_sync',meta);user=u;draw();tpl().finally(sync)}
 async function logout(){
 await sync();
 const {error}=await db.auth.signOut({scope:'local'});if(error)return say('লগআউট হয়নি। নেট চালু করে আবার চেষ্টা করুন।');
-put('amol_u_'+meta.uid,{S,meta});localStorage.removeItem(picKey(meta.uid));pic='';picFor='';user=null;meta={};localStorage.removeItem('amol_sync');S=blank();local();note='';render();draw()}
+put('amol_u_'+meta.uid,{S,meta});localStorage.removeItem(picKey(meta.uid));pic='';picFor='';user=null;meta={};localStorage.removeItem('amol_sync');S=blank();local();note='';render();draw();tpl()}
 let pic='',picFor='',picMsg='';
 const picKey=id=>'amol_pic_'+id;
 const toURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
@@ -397,7 +424,7 @@ ms.textContent=note;
 send.onclick=async()=>{const email=mail.value.trim();if(!email)return;send.disabled=true;say('পাঠানো হচ্ছে…');
 const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});send.disabled=false;say(error?'পাঠানো যায়নি: '+error.message:'ইমেইল দেখুন, লিংকে চাপুন।')};
 ver.onclick=async()=>{const {error}=await db.auth.verifyOtp({email:mail.value.trim(),token:code.value.trim(),type:'email'});if(error)say('কোড মেলেনি বা মেয়াদ শেষ।')}}
-db.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{if(s&&(!user||user.id!==s.user.id))enter(s.user);else if(!s&&user){user=null;say('আবার লগইন করুন।')}}));
+db.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{if(s&&(!user||user.id!==s.user.id))enter(s.user);else if(!s&&user){user=null;say('আবার লগইন করুন।')}else if(!s)tpl()}));
 addEventListener('online',sync);document.addEventListener('visibilitychange',sync);setInterval(()=>{if(!document.hidden)sync()},60000);
 draw();
 })();
@@ -423,4 +450,9 @@ try{const r=await fetch('index.html?u='+Date.now(),{cache:'no-store'});if(!r.ok)
 const c=await caches.open('amol');await c.put('index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
 const g=await navigator.serviceWorker?.getRegistration();if(g)await g.update().catch(()=>{});
 try{sessionStorage.cu=1}catch(e){}location.reload()}catch(e){cu.disabled=false;tell('আপডেট আনা যায়নি। একটু পরে আবার চেষ্টা করুন।')}}})();
+</script><script>for(const e of ['gesturestart','gesturechange'])document.addEventListener(e,x=>x.preventDefault(),{passive:false});document.addEventListener('touchmove',x=>{if(x.touches.length>1)x.preventDefault()},{passive:false})</script><script>
+(()=>{const d=document.querySelector('input[type=date]');if(!d)return;const t=document.createElement('span');t.id='dtx';t.setAttribute('aria-hidden','true');d.parentNode.style.position='relative';d.after(t);
+let last='';const show=()=>{const v=d.value,c=getComputedStyle(d),txt=v?v.split('-').reverse().join('/'):'';t.textContent=txt;t.style.font=c.font;t.style.color=c.color;
+t.style.left=d.offsetLeft+parseFloat(c.paddingLeft)+parseFloat(c.borderLeftWidth)+'px';t.style.top=d.offsetTop+d.offsetHeight/2+'px'};
+show();new MutationObserver(show).observe(document.querySelector('#wk'),{childList:true});d.addEventListener('input',show);d.addEventListener('change',show);addEventListener('resize',show);document.fonts&&document.fonts.ready.then(show)})();
 </script></body></html>
