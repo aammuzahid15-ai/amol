@@ -76,7 +76,7 @@ body.green section[data-s]{border:2px solid #4caf82;margin:20px 0}
 .kb{position:absolute;top:46px;right:14px;width:66px;height:68px;user-select:none}.hd h1,.hd p{padding-right:74px}.cr a{user-select:all}
 body.green .it.gb,body.green .it.qb,body.green section.qb{border:2px solid #4caf82;border-radius:18px;padding:12px;margin:10px 0}
 body.green section[data-s]>.qb{margin:0;border:0;padding:4px}
-.kb{touch-action:none;cursor:grab;perspective:300px}.cube{position:relative;width:44px;height:44px;margin:14px 11px;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-35deg)}
+.kb{perspective:300px}.cube{position:relative;width:44px;height:44px;margin:14px 11px;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-35deg)}
 .cube i{position:absolute;inset:0;background:linear-gradient(#111 0 20%,#e3b646 20% 34%,#111 34%)}.cube .f1{transform:translateZ(22px)}.cube .f2{transform:rotateY(90deg) translateZ(22px)}.cube .f3{transform:rotateY(180deg) translateZ(22px)}.cube .f4{transform:rotateY(-90deg) translateZ(22px)}.cube .f5{transform:rotateX(90deg) translateZ(22px);background:#3a3c3f}
 .cube .f1::after{content:"";position:absolute;right:8px;bottom:4px;width:10px;height:20px;background:#e5bc4e}
 .ml{display:flex;justify-content:center;align-items:center;gap:8px}body.green #cp{padding:3px 7px;border:1px solid var(--line);border-radius:8px;line-height:1;color:var(--accent)}
@@ -115,15 +115,15 @@ body.green .gg .it:not(.sel) .cnt .tap{width:58px;height:58px;font-size:17px;bor
 #bk>p{display:none!important}#ub{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;background:#fff;color:#14241d;border:1px solid #cfe5d9;border-radius:16px;text-align:left}#ub>span{width:36px;height:36px;border-radius:50%;background:#e3f4ea;color:#14533a;display:flex;align-items:center;justify-content:center;flex:none}#ub>div{flex:1;min-width:0;line-height:1.35}#ub b{display:block;font-size:14px}#ub small{display:block;font-size:12px;color:#5b6b63}#bk #ub button{flex:none;width:auto;margin:0;min-height:34px;padding:4px 12px;border:1px solid #1c7a53;border-radius:999px;background:#fff;color:#14533a;font-size:13px;white-space:nowrap}
 html,body,body *{touch-action:pan-x pan-y}#dl .kd{display:flex;gap:8px;margin-bottom:8px}#dl .kd button{flex:1;margin:0}#dl .kd button.on{background:#186a4a;color:#fff}#dl [hidden]{display:none!important}
 .two{display:flex;gap:8px}.two .add{flex:1}
-input[type=date]::-webkit-datetime-edit{opacity:0}#dtx{position:absolute;transform:translateY(-50%);pointer-events:none;white-space:nowrap}
+#wk{display:none!important}.db{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:52px;padding:0 12px;border:2px solid #4caf82;border-radius:18px;background:#fff;color:#17202e;box-shadow:0 4px 12px #16865320}#dtx{flex:1;text-align:center;white-space:nowrap;font-weight:700;font-size:clamp(11.5px,3.6vw,15px)}.db svg{flex:none;color:#186a4a}body .dt .db input[type=date]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
 body.green .gg .cnt .tap{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 35% 25%,#fff,#d5eefc);color:#06324d;text-shadow:0 0 6px #fff,0 0 3px #fff;border:2px solid #bfe4fa;box-shadow:0 8px 18px #1a7fc440;font-size:20px;font-weight:700}
 body.green .gg .it.sel .cnt .tap{font-size:40px}
 .drop.big{width:17px;height:25px;background:radial-gradient(circle at 35% 30%,#bfe6ff,#1273c4);box-shadow:0 2px 6px #0b4f8a66}
 .part[data-p="w5p"]:empty{display:none}
 .hn{display:inline-flex;align-items:center;gap:10px}input.pr{width:22px;height:22px;margin:0}
 </style></head><body>
-<div class="hd"><div class="kb" id="kb" aria-label="কাবা শরীফ, টেনে ঘোরানো যায়"><div class="cube" id="cube"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i></div></div><button id="ed">EDIT</button><small>DAILY ISLAMIC AMAL TRACKER</small><h1>আমার আমলনামা</h1><p>নিজের আমল, প্রতিদিনের অগ্রগতি।</p></div><div id="warn" style="color:#c0392b"></div>
-<div class="dt"><button id="pv">‹ আগের দিন</button><input type="date" id="dp"><button id="nx">পরের দিন ›</button></div><div class="bar" id="wk"></div><div class="bar" id="nav"></div><main id="m"></main>
+<div class="hd"><div class="kb" id="kb" aria-label="কাবা শরীফ"><div class="cube" id="cube"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i></div></div><button id="ed">EDIT</button><small>DAILY ISLAMIC AMAL TRACKER</small><h1>আমার আমলনামা</h1><p>নিজের আমল, প্রতিদিনের অগ্রগতি।</p></div><div id="warn" style="color:#c0392b"></div>
+<div class="dt"><button id="pv" aria-label="আগের দিন">‹ আগে</button><input type="date" id="dp"><button id="nx" aria-label="পরের দিন">পরে ›</button></div><div class="bar" id="wk"></div><div class="bar" id="nav"></div><main id="m"></main>
 <section id="bk" hidden><h2>ব্যাকআপ</h2><p><button id="exp">ব্যাকআপ রাখুন</button> <button id="imp">ব্যাকআপ ফিরিয়ে আনুন</button><input type="file" id="f" hidden></p>
 </section><footer class="cr" id="cr" hidden><div>Made by <b>AAM Muzahid</b> (<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px" aria-label="Social media"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg> aammuzahid05)</div><div class="ml"><a href="mailto:aammuzahid05@gmail.com" target="_blank">aammuzahid05@gmail.com</a><button id="cp" aria-label="মেইল কপি করুন"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg></button></div><span>Mail for paid work</span></footer>
 <dialog id="dl"></dialog>
@@ -319,11 +319,6 @@ ed.onclick=()=>{edit=!edit;render()};
 cp.onclick=async()=>{const e='aammuzahid05@gmail.com';let ok=false;
 try{await navigator.clipboard.writeText(e);ok=true}catch(_){const t=document.createElement('textarea');t.value=e;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(__){}t.remove()}
 const icon=cp.innerHTML;cp.textContent=ok?'✓':'✕';setTimeout(()=>cp.innerHTML=icon,1500)};
-let ry=-35,vy=0,px=null,raf=0;const spin=()=>cube.style.transform=`rotateX(-18deg) rotateY(${ry}deg)`;
-const glide=()=>{if(Math.abs(vy)<.2)return;ry+=vy;vy*=.94;spin();raf=requestAnimationFrame(glide)};
-kb.onpointerdown=e=>{cancelAnimationFrame(raf);px=e.clientX;vy=0;kb.setPointerCapture(e.pointerId)};
-kb.onpointermove=e=>{if(px===null)return;vy=(e.clientX-px)*1.2;px=e.clientX;ry+=vy;spin()};
-kb.onpointerup=kb.onpointercancel=()=>{px=null;glide()};
 const folk=[...Array(9)].map(()=>{const p=document.createElement('b');p.className='hj';if(kb.appendChild)kb.appendChild(p);return p});
 const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function walk(t){folk.forEach((p,i)=>{const a=i*Math.PI*2/9-(t||0)/7000,y=Math.sin(a);p.style.transform=`translate(${33+Math.cos(a)*40-3}px,${42+y*19}px) scale(${.85+y*.2})`;p.style.zIndex=y>0?3:0});
@@ -463,8 +458,10 @@ const c=await caches.open('amol');await c.put('index.html',new Response(t,{heade
 const g=await navigator.serviceWorker?.getRegistration();if(g)await g.update().catch(()=>{});
 try{sessionStorage.cu=1}catch(e){}location.reload()}catch(e){cu.disabled=false;tell('আপডেট আনা যায়নি। একটু পরে আবার চেষ্টা করুন।')}}})();
 </script><script>for(const e of ['gesturestart','gesturechange'])document.addEventListener(e,x=>x.preventDefault(),{passive:false});document.addEventListener('touchmove',x=>{if(x.touches.length>1)x.preventDefault()},{passive:false})</script><script>
-(()=>{const d=document.querySelector('input[type=date]');if(!d)return;const t=document.createElement('span');t.id='dtx';t.setAttribute('aria-hidden','true');d.parentNode.style.position='relative';d.after(t);
-let last='';const show=()=>{const v=d.value,c=getComputedStyle(d),txt=v?v.split('-').reverse().join('/'):'';t.textContent=txt;t.style.font=c.font;t.style.color=c.color;
-t.style.left=d.offsetLeft+parseFloat(c.paddingLeft)+parseFloat(c.borderLeftWidth)+'px';t.style.top=d.offsetTop+d.offsetHeight/2+'px'};
-show();new MutationObserver(show).observe(document.querySelector('#wk'),{childList:true});d.addEventListener('input',show);d.addEventListener('change',show);addEventListener('resize',show);document.fonts&&document.fonts.ready.then(show)})();
+(()=>{const d=document.querySelector('input[type=date]');if(!d)return;const b=document.createElement('div');b.className='db';d.before(b);
+b.innerHTML='<span id="dtx" aria-hidden="true"></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';b.append(d);
+const t=b.querySelector('#dtx'),N=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const show=()=>{const v=d.value;t.textContent=v?N[new Date(v+'T12:00').getDay()]+' - '+v.split('-').reverse().join('/'):''};
+d.addEventListener('click',()=>{try{d.showPicker()}catch(e){}});
+show();new MutationObserver(show).observe(document.querySelector('#wk'),{childList:true});d.addEventListener('input',show);d.addEventListener('change',show)})();
 </script></body></html>
