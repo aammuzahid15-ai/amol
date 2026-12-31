@@ -125,6 +125,13 @@ body.green .gg .it.sel .cnt .tap{font-size:40px}
 .tj .part{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.tj .part>:not(.it),section.flat .part>:not(.it){grid-column:1/-1}
 .flat .it,.tj .it{min-width:0;overflow-wrap:anywhere;font-size:13px}
 #bk>p{display:flex!important}#bk>p #imp{display:none}
+.tj .part>.it:not(.it~.it):not(:has(~.it)){grid-column:1/-1}
+body.green #nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.it.hx{flex-wrap:wrap}.xa{margin-left:auto;padding:0 8px;min-height:24px;font-size:11px}.full{width:100%;overflow:hidden;white-space:pre-wrap;font-size:14px;line-height:1.7;padding:6px 0}.full[hidden]{display:none}
+.au2{display:block;margin:8px 0}.au2 textarea,#mv,#mn{display:block;width:100%;box-sizing:border-box;margin:5px 0;padding:8px;font:inherit}summary{font-weight:700}
+.mn table{width:100%;border-collapse:collapse}.mn td,.mn th{padding:8px 2px;border-bottom:1px solid #dde7e1;text-align:right}.mn td:first-child,.mn th:first-child{text-align:left}.in{color:#1D7A52}.out{color:#B03A2E}.mn strong{font-size:28px}
+.two2{display:flex;gap:8px;margin-top:10px}.two2 button{display:block!important;flex:1;min-height:44px;margin:0;border:0;border-radius:12px;background:#1D7A52!important;color:#fff!important;font-weight:700}.two2 button+button{background:#B03A2E!important}
+tr.mr{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}tr.drag{background:#d9f2e6;box-shadow:0 4px 12px #0003}.mn .dh td{background:#f0f7f3;font-weight:700;font-size:13px}
 </style></head><body>
 <div class="hd"><div class="kb" id="kb" aria-label="কাবা শরীফ"><div class="cube" id="cube"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i></div></div><button id="ed">EDIT</button><small>DAILY ISLAMIC AMAL TRACKER</small><h1>আমার আমলনামা</h1><p>নিজের আমল, প্রতিদিনের অগ্রগতি।</p></div><div id="warn" style="color:#c0392b"></div>
 <div class="dt"><button id="pv" aria-label="আগের দিন">‹ আগে</button><input type="date" id="dp"><button id="nx" aria-label="পরের দিন">পরে ›</button></div><div class="bar" id="wk"></div><div class="bar" id="nav"></div><main id="m"></main>
@@ -222,6 +229,52 @@ if(!first)return;let p=sc.parts.filter(p=>p.id!=='w5p'&&p.id!=='tsp').pop();if(!
 const have=new Set(itemsOf([sc]).map(x=>pk(x.n))),put=(n,c,id)=>{if(!have.has(pk(n))){have.add(pk(n));p.items.push({id,n,c:+c||1,from:today()})}};
 list.forEach(([n,c],i)=>put(n,c,'p1-'+si+'-'+i));
 if(/এশা|ইশা/.test(sc.n)){const a=g.find(x=>/আসর/.test(x.n));if(a)itemsOf([a]).filter(x=>!x.q).forEach(x=>put(x.n,x.c,'p1-e-'+x.id))}}));if(first)save()}
+const full=new Set();let mp=1;
+const info=n=>(S.info||{})[pk(n)]||{};
+function ask(html,ok){dl.onclick=dl.onchange=null;dl.innerHTML=html+'<button id="ok">সেভ করুন</button><button id="no">বাতিল</button>';dl.querySelector('#ok').onclick=()=>{if(ok()===false)return;dl.close();save();render()};dl.querySelector('#no').onclick=()=>dl.close();if(!dl.open)dl.showModal()}
+const area=(id,l,v)=>`<label class="au2">${l}<textarea id="${id}" rows="4">${esc(v||'')}</textarea></label>`;
+function infoForm(n,all){const o=info(n);ask(`<b>${esc(n)}</b>`+area('xd','দোয়া (পূর্ণরূপ)',o.d)+(all?area('xa','অর্থ',o.a)+area('xf','ফজিলত',o.f):''),()=>{const v=id=>{const e=dl.querySelector(id);return e?e.value.trim():undefined};const x={n,d:v('#xd'),a:v('#xa')??o.a??'',f:v('#xf')??o.f??''};S.info=S.info||{};if(x.d||x.a||x.f)S.info[pk(n)]=x;else delete S.info[pk(n)]})}
+function names(){const r=new Map();[...S.days.flatMap(itemsOf),...S.goals,...pageItems()].forEach(x=>{if(!x.q&&!r.has(pk(x.n)))r.set(pk(x.n),x.n.trim())});return [...r.values()]}
+function infoView(){return `<h2>অর্থ ও ফজিলত</h2>`+names().map(n=>{const o=info(n),row=(t,v)=>`<p><b>${t}:</b> ${v?esc(v).replace(/\n/g,'<br>'):'<span class="rm">এখনো যোগ করা হয়নি</span>'}</p>`;return `<section><details data-k="${esc(pk(n))}" ${full.has('i'+pk(n))?'open':''}><summary>${esc(n)}</summary>${row('দোয়া',o.d)}${row('অর্থ',o.a)}${row('ফজিলত',o.f)}<button data-info="${esc(n)}">যোগ / বদল করুন</button></details></section>`}).join('')}
+const tk=v=>bn(Number(v.toFixed(2)));
+let ma='',mz='';
+const BAR=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const dmy=d=>bn(d.split('-').reverse().join('/')),day=d=>BAR[new Date(d+'T12:00').getDay()]+' - '+dmy(d);
+const sgn=(t,v)=>(t>0?'+':'−')+tk(v),msum=(l,t)=>l.reduce((n,[i,x])=>n+(x.t===t?x.v:0),0);
+function mlist(from,to){return Object.entries(S.money||{}).map((e,i)=>[e,e[1].o??i]).filter(([[i,x]])=>x.d>=from&&x.d<=to).sort((a,b)=>a[0][1].d.localeCompare(b[0][1].d)||a[1]-b[1]).map(e=>e[0])}
+function moneyView(){const b=new Date(sel+'T12:00'),st=new Date(b);if(mp===30)st.setDate(1);if(mp===90){st.setMonth(st.getMonth()-3);st.setDate(st.getDate()+1)}
+const all=mlist('0000',sel),top=`<h2>হিসাব</h2><div class="per">${[[1,'দৈনিক'],[30,'মাসিক'],[90,'৩ মাস'],[0,'স্টেটমেন্ট নিন']].map(([n,t])=>`<button data-mp="${n}" class="${mp===n?'on':''}">${t}</button>`).join('')}</div>`;
+if(mp===0){ma=ma||sel.slice(0,8)+'01';mz=mz||sel;return top+`<section class="mn"><label class="au2">শুরুর তারিখ<input type="date" id="ma" value="${ma}"></label><label class="au2">শেষের তারিখ<input type="date" id="mz" value="${mz}"></label><div class="rm">সর্বোচ্চ ৬ মাস</div><p id="merr" role="alert"></p><div class="two2"><button data-mpdf="1">⬇ PDF ডাউনলোড</button></div></section>`}
+const l=all.filter(([i,x])=>x.d>=iso(st)),days=[...new Set(l.map(([i,x])=>x.d))];
+return top+`<section class="mn"><div class="rm">হাতে আছে</div><strong>৳ ${tk(msum(all,1)-msum(all,-1))}</strong></section><section class="mn"><table><tr><th>বাবদ</th><th>পেলাম</th><th>খরচ</th></tr>${days.map(d=>{const r=l.filter(([i,x])=>x.d===d);return `<tr class="dh"><td>${day(d)}</td><td class="in">+${tk(msum(r,1))}</td><td class="out">−${tk(msum(r,-1))}</td></tr>`+r.map(([i,x])=>`<tr class="mr" data-mid="${i}" data-d="${d}"><td>≡ ${esc(x.n||'—')}</td><td class="in">${x.t>0?sgn(1,x.v):''}</td><td class="out">${x.t<0?sgn(-1,x.v):''}</td></tr>`).join('')}).join('')}<tr><th>মোট</th><th class="in">+${tk(msum(l,1))}</th><th class="out">−${tk(msum(l,-1))}</th></tr></table><div class="two2"><button data-cash="1">+ যোগ</button><button data-cash="-1">− বিয়োগ</button></div></section>`}
+function moneyPdf(){const er=document.getElementById('merr'),end=new Date(ma+'T12:00');end.setMonth(end.getMonth()+6);
+er.textContent=!ma||!mz?'দুটো তারিখই দিন':mz<ma?'শেষের তারিখ শুরুর পরে হতে হবে':mz>=iso(end)?'৬ মাসের বেশি নেওয়া যাবে না':'';if(er.textContent)return;
+const F=getComputedStyle(document.body).fontFamily,cs=[],l=mlist(ma,mz);let g,y;
+const text=(t,x,size,color,bold,right)=>{g.font=(bold?'700 ':'400 ')+size+'px '+F;g.fillStyle=color;g.textAlign=right?'right':'left';g.fillText(t,x,y)};
+const cols=(a,p,q,bold)=>{g.font=(bold?'700 ':'400 ')+'30px '+F;while(a.length>1&&g.measureText(a).width>620)a=a.slice(0,-2)+'…';text(a,90,30,'#17202e',bold);text(p,920,30,'#1D7A52',bold,true);text(q,1150,30,'#B03A2E',bold,true);y+=52};
+const page=()=>{const c=document.createElement('canvas');c.width=1240;c.height=1754;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1240,1754);cs.push(c);y=110};
+page();text('হিসাবের স্টেটমেন্ট',90,48,'#1D7A52',true);y+=60;text(dmy(ma)+' থেকে '+dmy(mz),90,30,'#333');y+=70;cols('বাবদ','পেলাম','খরচ',true);
+let d='';l.forEach(([i,x])=>{if(y>1600)page();if(x.d!==d){d=x.d;const r=l.filter(e=>e[1].d===d);y+=16;cols(day(d),'+'+tk(msum(r,1)),'−'+tk(msum(r,-1)),true)}cols(x.n||'—',x.t>0?sgn(1,x.v):'',x.t<0?sgn(-1,x.v):'')});
+if(y>1600)page();y+=30;cols('মোট','+'+tk(msum(l,1)),'−'+tk(msum(l,-1)),true);cols('পেলাম − খরচ',tk(msum(l,1)-msum(l,-1)),'',true);
+const u=URL.createObjectURL(new Blob([pdf(cs)],{type:'application/pdf'})),k=document.createElement('a');k.href=u;k.download=`hisab-${ma}_${mz}.pdf`;document.body.append(k);k.click();k.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+let dg=null,timer2,skip=false;
+function down(t,y){const r=t.closest&&t.closest('tr.mr');if(!r)return;skip=false;timer2=setTimeout(()=>{dg={r,y};r.classList.add('drag');navigator.vibrate&&navigator.vibrate(30)},350);dg={wait:true,y}}
+function move(x,y,e){if(!dg)return;if(dg.wait){if(Math.abs(y-dg.y)>8){clearTimeout(timer2);dg=null}return}e.preventDefault();const o=document.elementFromPoint(x,y)?.closest('tr.mr');if(o&&o!==dg.r&&o.dataset.d===dg.r.dataset.d){const q=o.getBoundingClientRect();o[y>q.top+q.height/2?'after':'before'](dg.r)}}
+function up(){clearTimeout(timer2);if(dg&&!dg.wait){skip=true;m.querySelectorAll(`tr.mr[data-d="${dg.r.dataset.d}"]`).forEach((r,i)=>S.money[r.dataset.mid].o=i);save();render();setTimeout(()=>skip=false,400)}dg=null}
+document.addEventListener('touchstart',e=>down(e.target,e.touches[0].clientY),{passive:true});
+document.addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
+document.addEventListener('touchend',up);document.addEventListener('touchcancel',up);
+document.addEventListener('mousedown',e=>down(e.target,e.clientY));document.addEventListener('mousemove',e=>move(e.clientX,e.clientY,e));document.addEventListener('mouseup',up);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('tr.mr'))e.preventDefault()});
+document.addEventListener('change',e=>{if(e.target.id==='ma')ma=e.target.value;if(e.target.id==='mz')mz=e.target.value});
+function moneyForm(t,id){const o=id?S.money[id]:{t,v:'',n:'',d:sel};ask(`<b>${o.t>0?'পেলাম':'খরচ'}</b><input id="mv" inputmode="decimal" placeholder="টাকার অঙ্ক" value="${o.v}"><input id="mn" placeholder="বাবদ (ইচ্ছা হলে)" value="${esc(o.n)}">${id?'<button id="md">মুছুন</button>':''}`,()=>{const v=parseFloat(en(dl.querySelector('#mv').value));if(!(v>0))return false;S.money=S.money||{};S.money[id||uid()]={t:o.t,o:o.o??Date.now(),v,n:dl.querySelector('#mn').value.trim(),d:o.d}});if(id)dl.querySelector('#md').onclick=()=>{delete S.money[id];dl.close();save();render()}}
+function extra(){if(!nav.querySelector('[data-v=info]'))nav.insertAdjacentHTML('beforeend','<button data-v="info">অর্থ ও ফজিলত</button><button data-v="money">হিসাব</button>');
+nav.querySelectorAll('[data-v=info],[data-v=money]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+m.querySelectorAll('.it[data-id]').forEach(it=>{const sp=it.querySelector('label span');if(!sp||!sp.firstChild)return;const n=sp.firstChild.textContent,o=info(n);if(!o.d)return;const key=it.dataset.id,btn=document.createElement('button'),box=document.createElement('div');it.classList.add('hx');btn.className='xa';box.className='full';box.textContent=o.d;
+const paint=()=>{btn.textContent=full.has(key)?'▲':'▼';box.hidden=!full.has(key)};paint();btn.setAttribute('aria-label','পূর্ণরূপ');
+btn.onclick=e=>{e.stopPropagation();full.has(key)?full.delete(key):full.add(key);paint();if(!box.hidden&&box.animate)box.animate([{maxHeight:0,opacity:0},{maxHeight:box.scrollHeight+'px',opacity:1}],{duration:350,easing:'ease-out'})};it.append(btn,box)})}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-info],[data-mp],[data-cash],[data-mid],[data-mpdf]');if(!t||!m.contains(t))return;const d=t.dataset;if(d.mpdf)moneyPdf();else if(skip)return;else if(d.info)infoForm(d.info,true);else if(d.mp){mp=+d.mp;render()}else if(d.cash)moneyForm(+d.cash);else moneyForm(0,d.mid)});
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)e.target.open?full.add('i'+k):full.delete('i'+k)},true);
 function marks(){S.pages=S.pages||[];S.tabs=S.tabs||{};tsb();if(!S.w5){S.w5=true;S.goals.push({id:'waqt5',n:'৫ ওয়াক্ত নামাজ',c:1,from:today(),q:true,auto:false})}
 w5();t5();no5();p31();if(!S.g5){S.g5=true;['আস্তাগফিরুল্লাহ|1000','আল্লাহুম্মা সাল্লি ওয়া সাল্লিম আলা নাবিয়্যিনা মুহাম্মাদ|1000','দুরূদে ইব্রাহীম|111','আয়াতুল কুরসী|20','ইসমে আজম|50'].forEach((t,i)=>{const x=item(t);x.id='dg'+i;if(!S.goals.some(g=>nk(g.n)===nk(x.n)))S.goals.push(x)});save()}
 S.goals.forEach(x=>{if(x.q===undefined&&TQ.test(x.n)){x.q=true;x.c=1}});S.days.forEach(g=>g.forEach(sc=>{const hit=TQ.test(sc.n);
@@ -257,6 +310,7 @@ const all=a.length>0&&a.every(x=>val(k,x.id)>=x.c||(x.q&&(S.done[k]||{})[x.id]!=
 (shut?[]:s.parts).map(p=>`<div class="part" data-p="${p.id}">${p.n&&cls!=='flat'&&!(!edit&&p.items.length===1&&p.items[0].q&&qt(p.items[0].n)===qt(p.n))?`<h3>${esc(p.n)}${edit?'<button class="e" data-a="part">✎</button>':''}</h3>`:''}${p.items.map(x=>row(x,k,fin?'disabled':off)).join('')}${p.id==='w5p'||p.id==='tsp'?'':addBtn('newitem','আমল যোগ করুন')}</div>`).join('')+(edit?'<div class="two">'+addBtn('adda','আমল যোগ')+addBtn('addq','প্রশ্ন যোগ')+'</div>'+addBtn('newpart','শিরোনামসহ নতুন অংশ'):'')+(all&&!fin&&!off?'<button class="fin" data-a="fin">✓ সম্পূর্ণ করেছেন</button>':'')+(fin&&edit?'<button class="fin" data-a="unfin">আবার খুলুন</button>':'')+'</section>'});
 h+=addBtn('newsec','নতুন ভাগ (যেমন সালাতুল তাসবিহ)')}
 else if(view==='goal'){h=`<section class="gg">${S.goals.map(x=>row(x,k,'')).join('')||'যেমন: আস্তাগফিরুল্লাহ ৫০০ বার। যোগ করতে উপরের EDIT চাপুন।'}</section>${addBtn('newgoal','লক্ষ্য যোগ করুন')}`}
+else if(view==='info')h=infoView();else if(view==='money')h=moneyView();
 else if(view==='rep'){const b=new Date(sel+'T12:00'),st=new Date(b);
 if(per===7)st.setDate(b.getDate()-(b.getDay()+1)%7);else if(per===30)st.setDate(1);else if(per===90){st.setMonth(st.getMonth()-3);st.setDate(st.getDate()+1)}
 const len=Math.round((b-st)/864e5)+1,pr=[0,0,0,0,0,0],all={};
@@ -274,7 +328,7 @@ const top=h=`<h2>আমলের রিপোর্ট</h2><div class="per">${[[
 h=top+`<div class="grid">${card('ট্র্যাক করা দিন',bn(tr))}${card('সম্পন্ন টিক',bn(dn))}${card('মোট পড়া হয়েছে',num(cv)+' বার')}${card('আমল পড়েছেন',bn(names.size)+'টা')}${card('সমাপ্তির হার',bn(tot?Math.round(dn/tot*100):0)+'%')}${card('পড়েননি',bn(tot?100-Math.round(dn/tot*100):0)+'%')}</div><section>${pl}</section>${Object.entries(qs).sort((a,b)=>b[0].includes('ওয়াক্ত')-a[0].includes('ওয়াক্ত')).map(e=>e[1]).map(([n,y,no])=>`<section class="qb"><b>${esc(qt(n))}</b>${per===1?`<div class="dr"><span>${y?'হ্যাঁ':'না'}</span></div>`:`<div class="dr"><span>হ্যাঁ</span><b>${bn(y)} দিন</b></div><div class="dr"><span>না</span><b>${bn(no)} দিন</b></div>`}</section>`).join('')}<p class="rm">${per===1?fd(st):fd(st)+' – '+fd(end)}</p>${list}`;
 if(per!==1)h=top+`<section>${pl}${Object.values(qs).map(([n,y,no])=>dr(qt(n),'হ্যাঁ '+bn(y)+' দিন, না '+bn(no)+' দিন')).join('')}${Object.values(all).map(([n,v])=>dr(n,bn(v)+' বার')).join('')}</section>`
 if(per===0){const t=today()<FIRST?FIRST:today();sf=sf||FIRST;sto=sto||t;h=top+`<section class="stm"><label>শুরুর তারিখ<input type="date" id="sf" min="${FIRST}" max="${t}" value="${sf}"></label><label>শেষের তারিখ<input type="date" id="sto" min="${FIRST}" max="${t}" value="${sto}"></label><div class="rm">একবারে সর্বোচ্চ ৬ মাস</div><div id="serr"></div><button id="sdl" class="fin">⬇ PDF ডাউনলোড</button></section>`}}
-m.innerHTML=h;if(view==='rep'&&per===0){const f=m.querySelector('#sf'),g=m.querySelector('#sto'),btn=m.querySelector('#sdl'),er=m.querySelector('#serr');
+m.innerHTML=h;queueMicrotask(extra);if(view==='rep'&&per===0){const f=m.querySelector('#sf'),g=m.querySelector('#sto'),btn=m.querySelector('#sdl'),er=m.querySelector('#serr');
 const chk=()=>{sf=f.value;sto=g.value;let msg='';if(!sf||!sto)msg='দুটো তারিখই দিন';else if(sf<FIRST)msg='২৬/১২/২০২৬ থেকে শুরু করা যাবে';else if(sto<sf)msg='শেষের তারিখ শুরুর পরে হতে হবে';else{const x=new Date(sf+'T12:00');x.setMonth(x.getMonth()+6);if(sto>=iso(x))msg='৬ মাসের বেশি নেওয়া যাবে না'}er.textContent=msg;btn.disabled=!!msg};
 f.onchange=g.onchange=chk;btn.onclick=()=>statement(sf,sto);chk()}fill()}
 function statement(a,b){const all={},qs={},pr=[0,0,0,0,0,0];
@@ -320,6 +374,7 @@ ${!goal&&t==='item'?`<label class="au" ${pick||direct?'hidden':''}><input type="
 ${scopes.map(([v,l])=>`<button data-save="${v}">${l}</button>`).join('')}
 ${!isNew&&t==='part'?scopes.map(([v,l])=>`<button data-nohead="${v}">শুধু শিরোনাম সরান${pg()?'':' ('+l+')'}</button>`).join(''):''}
 ${isNew?'':'<div class="mv"><button data-mv="-1">উপরে সরান</button><button data-mv="1">নিচে সরান</button></div>'+scopes.map(([v,l])=>`<button data-del="${v}">${t==='part'?'আমলসহ পুরো অংশ ':''}মুছুন${goal||pg()?'':' ('+l+')'}</button>`).join('')}<button data-x="1">বাতিল</button>`;
+if(!isNew&&(isItem||solo)&&!(solo||cur).q||solo){const nb=document.createElement('button');nb.textContent='পূর্ণরূপ লিখতে চাই';nb.onclick=e=>{e.stopPropagation();infoForm((solo||cur).n)};dl.querySelector('[data-x]').before(nb)}
 if(!goal&&(t==='item'||t==='sec')){const x=solo||(t==='item'?cur:null),qb=dl.querySelector('#qq');
 if(isNew||(x&&(x.q||t==='item'))){const l=document.createElement('label');l.className='au';l.innerHTML='<input type="checkbox" id="rp"> রিপোর্টে দেখান';
 dl.querySelector('#nm').after(l);l.firstChild.checked=!(x&&x.nr);const vis=()=>{l.hidden=!(solo||direct&&asQ||qb&&qb.checked)};
@@ -397,15 +452,15 @@ for(const t of ['done','fin'])for(const d in l[t]||{})l[t][d]=Object.fromEntries
 return l}
 function blank(){const keep=S;S=fresh();marks();const d=S;S=keep;return d}
 const shape=o=>JSON.stringify([o.days,o.goals,o.pages],(k,v)=>k==='id'||k==='from'?undefined:v);
-function untouched(){if(Object.keys(S.done).length)return false;const a=shape(S);return a===get('amol_tpl')||a===shape(blank())}
+function untouched(){if(Object.keys(S.done).length||Object.keys(S.money||{}).length)return false;const a=shape(S);return a===get('amol_tpl')||a===shape(blank())}
 // shared default list: the owner's arrangement, given to people who have not changed anything yet
 const OWNER='aammuzahid05@gmail.com';let pushed='';
 async function tpl(){try{if((user&&user.email===OWNER)||!untouched())return;
 const {data}=await db.from('amol_default').select('data').eq('id',1).maybeSingle();const t=data&&data.data;
 if(!t||!t.days||(user&&user.email===OWNER)||!untouched())return;
 const d=copy(t),now=today(),walk=o=>{if(!obj(o))return;if(o.from!==undefined)o.from=now;Object.values(o).forEach(walk)};walk(d);
-S={...S,days:d.days,goals:d.goals||[],pages:d.pages||[]};render();local();put('amol_tpl',shape(S))}catch(e){}}
-async function share(){if(!user||user.email!==OWNER)return;const data={days:S.days,goals:S.goals,pages:S.pages},now=JSON.stringify(data);if(now===pushed)return;
+S={...S,days:d.days,goals:d.goals||[],pages:d.pages||[],info:{...d.info,...S.info}};render();local();put('amol_tpl',shape(S))}catch(e){}}
+async function share(){if(!user||user.email!==OWNER)return;const data={days:S.days,goals:S.goals,pages:S.pages,info:S.info},now=JSON.stringify(data);if(now===pushed)return;
 try{const {error}=await db.from('amol_default').upsert({id:1,data,updated_at:new Date().toISOString()});if(!error)pushed=now}catch(e){}}
 let user=null,busy=false,again=false,timer,note='',meta=get('amol_sync')||{};
 const local=save;
@@ -494,7 +549,7 @@ check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)ch
 const cu=document.createElement('button');cu.type='button';cu.id='cu';cu.textContent='চেক করুন';
 const ub=document.createElement('div');ub.id='ub';ub.innerHTML='<span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 0 0 5.6 6.4L4 8M4 4v4h4M4 13a8 8 0 0 0 14.4 4.6L20 16M20 20v-4h-4"/></svg></span><div><b>অ্যাপ আপডেট</b><small>নতুন কিছু থাকলে চলে আসবে</small></div>';ub.appendChild(cu);sec.appendChild(ub);
 const tell=t=>{let n=document.getElementById('cut');if(!n){n=document.createElement('div');n.id='cut';n.setAttribute('role','status');document.body.appendChild(n)}n.textContent=t;clearTimeout(n.t);n.t=setTimeout(()=>n.remove(),4000)};
-try{if(sessionStorage.cu){delete sessionStorage.cu;tell('✓ GitHub-এর সর্বশেষ ফাইল চালু হয়েছে')}}catch(e){}
+try{if(sessionStorage.cu){delete sessionStorage.cu;tell('✓ সর্বশেষ আপডেট চলে এসেছে')}}catch(e){}
 cu.onclick=async()=>{if(!navigator.onLine)return tell('আপডেট দেখতে ইন্টারনেট চালু করুন।');cu.disabled=true;tell('আপডেট আনা হচ্ছে…');
 try{const r=await fetch('index.html?u='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();if(!t.includes('</html>'))throw 0;
 const c=await caches.open('amol');await c.put('index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
