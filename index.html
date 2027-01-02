@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>আমার আমল</title><link rel="manifest" href="manifest.json"><meta name="amol-ver" content="02/01/2027 (v4)"><meta name="theme-color" content="#10281e"><link rel="apple-touch-icon" href="icon-192.png">
+<title>আমার আমল</title><link rel="manifest" href="manifest.json"><meta name="amol-ver" content="02/01/2027 (v4.3)"><meta name="theme-color" content="#10281e"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#fff;--card:#fff;--ink:#17202e;--mute:#66728a;--accent:#0a7aff;--soft:#f3f8ff;--line:#dbe7f7;color-scheme:light}
 body{margin:0 auto;max-width:560px;padding:12px;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Bengali",sans-serif}
@@ -215,7 +215,7 @@ const eff=(k,x)=>val(k,x.id)+auto(k,x);
 function row(x,k,off){const v=eff(k,x),lk=lockOk(k,x);if(lk)off='disabled';
 if(x.q){const r=(S.done[k]||{})[x.id];return `<div class="it qb ${view==='goal'&&focus?'dim':''}" data-id="${x.id}"><div class="top"><label><span>${esc(qt(x.n))}</span></label>${edit?'<button class="e" data-a="item">✎</button>':''}</div><div class="yn"><button data-ans="1" class="${r===1?'on':''}" ${off}>হ্যাঁ</button><button data-ans="0" class="${r===0?'on':''}" ${off}>না</button></div></div>`}
 const fc=view==='goal'&&focus?(focus===x.id?'sel':'dim'):'';
-return `<div class="it ${view==='goal'?'gb':''} ${fc} ${lk?'lk':''}" data-id="${x.id}">${fc==='sel'?'<button class="later" data-later>পরে পড়ব</button>':''}<div class="top"><label><input type="checkbox" ${v>=x.c?'checked':''} ${off}><span>${esc(x.n)}${x.c>1&&view!=='goal'?`<small>লক্ষ্য: ${bn(x.c)} বার</small>`:''}${auto(k,x)?`<small>আজকের আমল থেকে: ${bn(auto(k,x))} বার</small>`:''}</span></label>${edit?'<button class="e" data-a="item">✎</button>':''}</div>`+
+return `<div class="it ${view==='goal'?'gb':''} ${fc} ${lk?'lk':''}" data-id="${x.id}">${fc==='sel'?'<button class="later" data-later aria-label="বন্ধ করুন">✕</button>':''}<div class="top"><label><input type="checkbox" ${v>=x.c?'checked':''} ${off}><span>${esc(x.n)}${x.c>1&&view!=='goal'?`<small>লক্ষ্য: ${bn(x.c)} বার</small>`:''}${auto(k,x)?`<small>আজকের আমল থেকে: ${bn(auto(k,x))} বার</small>`:''}</span></label>${edit?'<button class="e" data-a="item">✎</button>':''}</div>`+
 (view==='goal'?`<div class="cnt"><button data-n="-1" aria-label="এক কমান">−</button><b>লক্ষ্য: ${bn(x.c)} বার</b><button class="tap" data-n="1" aria-label="এক যোগ করুন"><span>${v?bn(v):''}</span></button><button data-type>সংখ্যা লিখুন</button></div><div class="pg"><i style="width:${Math.min(100,v/x.c*100)}%"></i></div>`:'')+'</div>'}
 const addBtn=(a,t)=>edit?`<button class="add" data-a="${a}">+ ${t}</button>`:'';
 function setFin(date,sid,v){S.fin=S.fin||{};(S.fin[date]=S.fin[date]||{})[sid]=v;opened.delete(date+sid);save();render()}
@@ -397,7 +397,7 @@ function splash(b,off){const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.
 const dot=(css,f,t)=>{const e=document.createElement('i');e.style.cssText=`position:fixed;pointer-events:none;z-index:50;left:${x}px;top:${y}px;`+css;document.body.append(e);e.animate(f,{duration:t,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()};
 [-34,-20,-7,8,21,33].forEach((dx,i)=>dot('width:8px;height:8px;margin:-4px;border-radius:50%;background:#3fa9e8',[{transform:'translate(0,0)',opacity:1},{transform:`translate(${dx*.6}px,${-30-(i%3)*12}px)`,opacity:1,offset:.5},{transform:`translate(${dx}px,4px) scale(.4)`,opacity:0}],600));
 dot('width:60px;height:18px;margin:-9px -30px;border-radius:50%;border:2px solid #3fa9e8',[{transform:'scale(.2)',opacity:1},{transform:'scale(1.8)',opacity:0}],650)}
-function pop(html,ok){const o=document.createElement('div');o.className='pp';o.innerHTML=`<div><button data-x aria-label="বন্ধ">✕</button>${html}</div>`;o.onclick=e=>{if(e.target===o||e.target.dataset.x!==undefined)o.remove();else if(e.target.dataset.ok!==undefined){ok(o);o.remove()}};document.body.append(o)}
+function pop(html,ok){const o=document.createElement('div');o.className='pp';o.innerHTML=`<div><button data-x aria-label="বন্ধ">✕</button>${html}</div>`;o.onclick=e=>{if(e.target===o||e.target.dataset.x!==undefined)o.remove();else if(e.target.dataset.ok!==undefined){ok(o,e.target);o.remove()}};document.body.append(o)}
 function drip(id){const b=m.querySelector(`.gg .it[data-id="${id}"] .tap`);if(!b||!b.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const r=b.getBoundingClientRect(),w=b.querySelector('.wf'),x=S.goals.find(g=>g.id===id),p=Math.min(1,eff(sel,x)/x.c),d=document.createElement('div');
 d.className='drop big';d.style.left=r.left+scrollX+r.width/2-7+'px';d.style.top=r.top+scrollY-34+'px';document.body.appendChild(d);
@@ -515,13 +515,14 @@ m.onclick=e=>{const t=e.target,d=t.dataset,id=t.closest('[data-id]')?.dataset.id
 if(d.pr!==undefined){if(sel<=today()){(S.done[sel]=S.done[sel]||{})['pr'+d.pr]=t.checked?1:0;save();render()}return}
 if(d.later!==undefined){unzoom();return}
 if(view==='goal'&&id&&focus!==id&&t.type!=='checkbox'&&d.n!=='-1'&&d.type===undefined&&!t.closest('.xa,.e,[data-a]')&&t.closest('.gg .it')){focus=id;render();zoom();return}
-if(d.type!==undefined){if(sel>today())return;const x=S.goals.find(g=>g.id===id);return pop(`<b>${esc(x.n)}</b><p>কতবার পড়েছেন?</p><input type="number" inputmode="numeric" min="0" value="${eff(sel,x)||''}" style="width:100%"><button data-ok>সেভ করুন</button>`,o=>{const v=o.querySelector('input').value;if(v==='')return;(S.done[sel]=S.done[sel]||{})[id]=Math.max(0,Math.floor(+v)-auto(sel,x));save();render()})}
+if(d.type!==undefined){if(sel>today())return;const x=S.goals.find(g=>g.id===id);return pop(`<b>${esc(x.n)}</b><p>এখন মোট: ${bn(eff(sel,x))} বার</p><input type="number" inputmode="numeric" min="0" placeholder="সংখ্যা লিখুন" style="width:100%"><br><button data-ok data-m="+">+ যোগ</button><button data-ok data-m="-">− বিয়োগ</button><br><button data-ok>মোট হিসেবে বসান</button>`,(o,b)=>{const v=o.querySelector('input').value;if(v==='')return;const x=S.goals.find(g=>g.id===id);if(S.pre)delete S.pre[sel+id];(S.done[sel]=S.done[sel]||{})[id]=Math.max(0,(b.dataset.m?eff(sel,x)+(b.dataset.m==='+'?1:-1)*Math.floor(Math.abs(+v)):Math.floor(+v))-auto(sel,x));save();render()})}
 if(d.ans!==undefined){if(sel<=today()){(S.done[sel]=S.done[sel]||{})[id]=+d.ans;save();render()}return}
 if(d.per){if(+d.per!==per)setTimeout(slide,0);per=+d.per;render()}else if(d.a==='edit'){edit=!edit;render()}else if(d.a==='tog'){const key=sel+sid,set=d.f?opened:closed;set.has(key)?set.delete(key):set.add(key);keepFold();render()}
 else if(d.a==='fin'){finish(t.closest('section'),sid,sel)}
 else if(d.a==='unfin'){setFin(sel,sid,false)}
 else if(d.a)form(d.a,sid,pid,id);
 else if(id&&(d.n||d.full!==undefined||t.type==='checkbox')){const k=sel;if(k>today())return render();const x=[...itemsOf(S.days[wd]),...pageItems(),...S.goals].find(x=>x.id===id);
+if(view==='goal'&&t.type==='checkbox'){const want=t.checked;t.checked=!want;return pop(`<p>${want?'সম্পূর্ণ করেছেন?':'টিক তুলবেন?'}</p><button data-x>না</button> <button data-ok>হ্যাঁ</button>`,()=>{const g=S.goals.find(g=>g.id===id),o=(S.done[k]=S.done[k]||{}),P=(S.pre=S.pre||{}),key=k+id;if(want){P[key]=val(k,id);o[id]=Math.max(val(k,id),g.c-auto(k,g))}else if(key in P){o[id]=P[key];delete P[key]}save();render()})}
 (S.done[k]=S.done[k]||{})[id]=d.full!==undefined?Math.max(val(k,id),x.c-auto(k,x)):d.n?Math.max(0,val(k,id)+ +d.n):t.checked?Math.max(0,x.c-auto(k,x)):0;save();const enter=view==='goal'&&d.n==='1'&&focus!==id;if(enter)focus=id;render();if(enter)zoom();if(view==='goal'&&d.n==='1')setTimeout(()=>drip(id),enter?300:0)}};
 exp.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='Amol backup.json';a.click()};
 imp.onclick=()=>f.click();
@@ -685,11 +686,11 @@ function enter(u){
 if(meta.uid&&meta.uid!==u.id){put('amol_u_'+meta.uid,{S,meta});const old=get('amol_u_'+u.id);S=old?old.S:blank();meta=old?old.meta:{uid:u.id};local();render()}
 else if(!meta.uid){if(!get('amol2_before_login'))put('amol2_before_login',S);meta={uid:u.id}}
 put('amol_sync',meta);user=u;draw();tpl().finally(sync)}
-const delAcc=async()=>{if(!confirm('৩০ দিন পর অ্যাকাউন্ট ও ক্লাউডের ডেটা চিরতরে মুছে যাবে। আগে Download Backup করে রাখুন। মুছবেন?'))return;
-const mail=user.email;await sync();
-const {error}=await db.auth.updateUser({data:{delete_requested_at:new Date().toISOString(),delete_login:user.last_sign_in_at}});if(error)return alert('হয়নি। নেট চালু করে আবার চেষ্টা করুন।');
+const delAcc=()=>{pop('<p>Are you sure you want to delete your account?</p><button data-x>No</button> <button data-ok>Yes</button>',()=>pop('<p><b>Why are you deleting your account?</b></p>'+['I no longer use the app','The app is difficult to use','I have privacy concerns','I want to use another account','Other'].map(r=>`<label style="display:block;text-align:left;margin:8px 0"><input type="radio" name="why" value="${r}"> ${r}</label>`).join('')+'<textarea placeholder="Write your reason (optional)" style="width:100%"></textarea><button data-ok>Submit</button>',o=>doDel([o.querySelector('[name=why]:checked')?.value,o.querySelector('textarea').value.trim().slice(0,300)].filter(Boolean).join(': '))))};
+const doDel=async why=>{const mail=user.email;await sync();
+const {error}=await db.auth.updateUser({data:{delete_requested_at:new Date().toISOString(),delete_login:user.last_sign_in_at,delete_reason:why}});if(error)return pop('হয়নি। নেট চালু করে আবার চেষ্টা করুন।');
 await db.auth.signOut({scope:'others'});await logout();
-alert('৩০ দিন আপনার ডেটা ক্লাউডে থাকবে। এর মধ্যে '+mail+' দিয়ে আবার লগইন করলেই অ্যাকাউন্ট ও ডেটা ফিরে আসবে।')};
+pop('৩০ দিন আপনার ডেটা ক্লাউডে থাকবে। এর মধ্যে '+mail+' দিয়ে আবার লগইন করলেই অ্যাকাউন্ট ও ডেটা ফিরে আসবে।')};
 let restoring=false;const restore=async()=>{const m=user&&user.user_metadata;if(restoring||!m||!m.delete_requested_at||user.last_sign_in_at===m.delete_login)return;restoring=true;
 const {error}=await db.auth.updateUser({data:{delete_requested_at:null,delete_login:null}});if(!error){m.delete_requested_at=null;alert('আপনার অ্যাকাউন্ট ফিরে এসেছে।')}restoring=false};
 const addDel=()=>{if(!user||box.querySelector('#delac'))return;const b=document.createElement('button');b.id='delac';b.type='button';b.textContent='Delete Account';b.style.cssText='display:block;margin:12px auto 0;color:#b3261e;background:none;border:1px solid #b3261e55';b.onclick=delAcc;box.append(b)};
@@ -785,4 +786,19 @@ let q=0;const later=()=>{if(!q)q=setTimeout(()=>{q=0;apply()},60)};
 new MutationObserver(later).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-st']});setInterval(apply,60000);later()})();</script>
 <style>body .dfh,body.green .dfh{display:block;width:100%;grid-column:1/-1;height:18px;margin:0 0 -6px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:13px;line-height:18px;opacity:.65;touch-action:none;user-select:none}
 body.green section[data-s]{padding:7px!important;margin-bottom:9px!important}body.green section[data-s] .part{padding:7px!important;margin:5px 0!important}body.green section[data-s]>h2{padding:6px 12px!important;margin-bottom:5px!important}body.green section[data-s] h3{margin:2px 0 4px!important}body.green section[data-s]:not([data-s=goals]) .it:not(.sel){padding-top:4px!important;padding-bottom:4px!important}</style>
+<style>.pp>div{background:#fff!important}.pp button{margin:6px;padding:8px 22px}
+body #delac{font-size:12px!important;padding:5px 12px!important;margin:6px auto 0!important;min-height:0!important}
+body.green .gg .it.sel{position:fixed!important;inset:0;margin:auto!important;height:fit-content;width:min(92vw,420px);max-height:90vh;overflow:auto;z-index:60;background:#fff!important;display:flex;flex-direction:column;align-items:center;padding-top:16px!important}
+body.green .gg .it.sel .cnt{display:flex;flex-direction:column;align-items:center}
+body.green .gg .it.sel .xa{position:absolute!important;left:8px!important;right:auto!important;top:10px!important}
+body.green .gg .it.sel .later{position:absolute!important;top:8px;right:8px;left:auto;bottom:auto;width:38px;height:38px;padding:0!important;margin:0!important;border-radius:50%;background:#d93025!important;color:#fff!important;border:0!important;font-size:18px;box-shadow:0 0 0 4px #d9302533}body.green .gg .it.sel>*{flex-shrink:0;max-width:100%}
+.mr td:first-child{white-space:nowrap;font-size:13px;max-width:58vw;overflow:hidden;text-overflow:ellipsis}</style>
+<script>document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('.it label');if(l&&e.target.tagName!=='INPUT')e.preventDefault()},true);
+{const q=AZ.d.find(a=>a.h.includes('বিসমিকা আল্লাহুম্মা আমূতু'));if(q)q.h=q.h.replace(/<img[^>]*>/,'<p dir="rtl" lang="ar" style="font-size:1.6rem">اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا</p>').replace('বিসমিকা আল্লাহুম্মা আমূতু','আল্লাহুম্মা বিসমিকা আমূতু')}</script>
+<script>document.addEventListener('click',e=>{const it=e.target.closest&&e.target.closest('.gg .it:not(.sel)');if(!it)return;const a=it.getBoundingClientRect();
+requestAnimationFrame(()=>{const el=document.querySelector('.gg .it.sel');if(!el)return;el.getAnimations().forEach(n=>n.cancel());const b=el.getBoundingClientRect();
+el.animate([{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width})`},{transform:'none'}],{duration:320,easing:'ease-out'})})},true)</script>
+<script>{const shut=()=>{if(typeof focus==='string'&&focus){focus=null;document.querySelectorAll('.gg .it.sel').forEach(e=>e.classList.remove('sel'))}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.textContent.trim()==='←')shut()},true);
+window.addEventListener('popstate',shut,true)}</script>
 </body></html>
