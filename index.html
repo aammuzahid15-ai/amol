@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>আমার আমল</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#10281e"><link rel="apple-touch-icon" href="icon-192.png">
+<title>আমার আমল</title><link rel="manifest" href="manifest.json"><meta name="amol-ver" content="02/01/2027 (v4)"><meta name="theme-color" content="#10281e"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#fff;--card:#fff;--ink:#17202e;--mute:#66728a;--accent:#0a7aff;--soft:#f3f8ff;--line:#dbe7f7;color-scheme:light}
 body{margin:0 auto;max-width:560px;padding:12px;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Bengali",sans-serif}
@@ -685,12 +685,15 @@ function enter(u){
 if(meta.uid&&meta.uid!==u.id){put('amol_u_'+meta.uid,{S,meta});const old=get('amol_u_'+u.id);S=old?old.S:blank();meta=old?old.meta:{uid:u.id};local();render()}
 else if(!meta.uid){if(!get('amol2_before_login'))put('amol2_before_login',S);meta={uid:u.id}}
 put('amol_sync',meta);user=u;draw();tpl().finally(sync)}
-const delAcc=async()=>{if(!confirm('অ্যাকাউন্ট ও ক্লাউডের সব ডেটা চিরতরে মুছে যাবে। আগে Download Backup করে রাখুন। মুছবেন?'))return;
-const uid=user.id;await db.storage.from('avatars').remove([uid+'/avatar.jpg']);
-const {error}=await db.rpc('delete_my_account');if(error)return alert('মোছা যায়নি। নেট চালু করে আবার চেষ্টা করুন।');
-await db.auth.signOut({scope:'local'});Object.keys(localStorage).filter(k=>k.startsWith('amol')).forEach(k=>localStorage.removeItem(k));alert('অ্যাকাউন্ট মুছে ফেলা হয়েছে।');location.reload()};
+const delAcc=async()=>{if(!confirm('৩০ দিন পর অ্যাকাউন্ট ও ক্লাউডের ডেটা চিরতরে মুছে যাবে। আগে Download Backup করে রাখুন। মুছবেন?'))return;
+const mail=user.email;await sync();
+const {error}=await db.auth.updateUser({data:{delete_requested_at:new Date().toISOString(),delete_login:user.last_sign_in_at}});if(error)return alert('হয়নি। নেট চালু করে আবার চেষ্টা করুন।');
+await db.auth.signOut({scope:'others'});await logout();
+alert('৩০ দিন আপনার ডেটা ক্লাউডে থাকবে। এর মধ্যে '+mail+' দিয়ে আবার লগইন করলেই অ্যাকাউন্ট ও ডেটা ফিরে আসবে।')};
+let restoring=false;const restore=async()=>{const m=user&&user.user_metadata;if(restoring||!m||!m.delete_requested_at||user.last_sign_in_at===m.delete_login)return;restoring=true;
+const {error}=await db.auth.updateUser({data:{delete_requested_at:null,delete_login:null}});if(!error){m.delete_requested_at=null;alert('আপনার অ্যাকাউন্ট ফিরে এসেছে।')}restoring=false};
 const addDel=()=>{if(!user||box.querySelector('#delac'))return;const b=document.createElement('button');b.id='delac';b.type='button';b.textContent='Delete Account';b.style.cssText='display:block;margin:12px auto 0;color:#b3261e;background:none;border:1px solid #b3261e55';b.onclick=delAcc;box.append(b)};
-new MutationObserver(addDel).observe(box,{childList:true,subtree:true});
+new MutationObserver(()=>{addDel();restore()}).observe(box,{childList:true,subtree:true});
 async function logout(){
 await sync();
 const {error}=await db.auth.signOut({scope:'local'});if(error)return say('লগআউট হয়নি। নেট চালু করে আবার চেষ্টা করুন।');
@@ -739,7 +742,7 @@ navigator.serviceWorker.register('sw.js');
 const check=async()=>{try{
 const c=await caches.open('amol'),old=await c.match('index.html');
 const r=await fetch('index.html?u='+Date.now(),{cache:'no-store'});if(!old||!r.ok)return;
-const now=await r.text();if(now===await old.text()||document.getElementById('up'))return;
+const now=await r.text(),nv=(now.match(/<meta name="amol-ver" content="([^"]*)"/)||[])[1];if(!nv||nv===document.querySelector('meta[name=amol-ver]')?.content||document.getElementById('up'))return;
 const b=document.createElement('button');b.id='up';b.textContent='New update available. Tap to update';
 b.onclick=async()=>{await c.put('index.html',new Response(now,{headers:{'Content-Type':'text/html; charset=utf-8'}}));location.reload()};
 document.body.appendChild(b)}catch(e){}};
@@ -749,12 +752,13 @@ check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)ch
 const cu=document.createElement('button');cu.type='button';cu.id='cu';cu.textContent='Check Update';
 const ub=document.createElement('div');ub.id='ub';ub.innerHTML='<span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 0 0 5.6 6.4L4 8M4 4v4h4M4 13a8 8 0 0 0 14.4 4.6L20 16M20 20v-4h-4"/></svg></span><div><b>App Update</b><small>Get the latest version</small></div>';ub.appendChild(cu);sec.appendChild(ub);
 const tell=t=>{let n=document.getElementById('cut');if(!n){n=document.createElement('div');n.id='cut';n.setAttribute('role','status');document.body.appendChild(n)}n.textContent=t;clearTimeout(n.t);n.t=setTimeout(()=>n.remove(),4000)};
-try{if(sessionStorage.cu){delete sessionStorage.cu;tell('✓ Updated')}}catch(e){}
-cu.onclick=async()=>{if(!navigator.onLine)return tell('আপডেট দেখতে ইন্টারনেট চালু করুন।');cu.disabled=true;tell('Checking…');
+const VER=document.querySelector('meta[name=amol-ver]').content,ver=t=>(t.match(/<meta name="amol-ver" content="([^"]*)"/)||[])[1];
+try{if(localStorage.getItem('amol_ver')!==VER){localStorage.setItem('amol_ver',VER);tell('✓ Updated to version '+VER)}}catch(e){}
+cu.onclick=async()=>{if(!navigator.onLine)return tell('Turn on the internet to check for updates.');cu.disabled=true;tell('Checking…');
 try{const r=await fetch('index.html?u='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();if(!t.includes('</html>'))throw 0;
-const c=await caches.open('amol');const o=await c.match('index.html'),ot=o?await o.text():await(await fetch('index.html')).text();if(ot===t){cu.disabled=false;return tell('No update available yet')}await c.put('index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
+const c=await caches.open('amol');if(ver(t)===VER){cu.disabled=false;return tell('You are on the latest version: '+VER)}await c.put('index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
 const g=await navigator.serviceWorker?.getRegistration();if(g)await g.update().catch(()=>{});
-try{sessionStorage.cu=1}catch(e){}location.reload()}catch(e){cu.disabled=false;tell('আপডেট আনা যায়নি। একটু পরে আবার চেষ্টা করুন।')}}})();
+location.reload()}catch(e){cu.disabled=false;tell('Update failed. Please try again later.')}}})();
 </script><script>for(const e of ['gesturestart','gesturechange'])document.addEventListener(e,x=>x.preventDefault(),{passive:false});document.addEventListener('touchmove',x=>{if(x.touches.length>1)x.preventDefault()},{passive:false})</script><script>
 (()=>{const d=document.querySelector('input[type=date]');if(!d)return;const b=document.createElement('div');b.className='db';d.before(b);
 b.innerHTML='<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#e3f4ea"/><g fill="none" stroke="#17705a" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="11" width="22" height="20" rx="4"/><path d="M9 17h22M15 8v6M25 8v6"/></g><path d="M21.5 19.5a5 5 0 1 0 4.5 7.5a4.2 4.2 0 0 1-4.5-7.5z" fill="#c98a1b"/></svg><span id="dtx" aria-hidden="true"></span>';b.append(d);
